@@ -5,7 +5,7 @@ window.SITE = {
   role: 'AI/ML Engineer',
   location: 'Lahore, Pakistan',
   // Leave EMAIL empty to hide the email link and the contact form.
-  email: '',
+  email: 'hamaadhaneef533@gmail.com',
   // Put your CV at /cv.pdf (same folder as index.html).
   cvPath: 'cv.pdf',
   links: {
