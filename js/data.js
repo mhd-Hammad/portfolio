@@ -11,6 +11,7 @@ window.SITE = {
   links: {
     github: 'https://github.com/mhd-Hammad',
     linkedin: 'https://www.linkedin.com/in/muhammad-hammad-592337259/',
+    portfolio: 'https://mhd-hammad.github.io/portfolio/',
   },
 
   typing: [

@@ -457,7 +457,7 @@
           <div class="p-role">${esc(S.role)}</div>
           <div class="p-contact">
             ${S.email ? `<a href="mailto:${esc(S.email)}">${esc(S.email)}</a><span>|</span>` : ''}
-            ${link(S.links.linkedin, 'LinkedIn')}<span>|</span>${link(S.links.github, 'GitHub')}<span>|</span>${esc(S.location)}
+            ${link(S.links.linkedin, 'LinkedIn')}<span>|</span>${link(S.links.github, 'GitHub')}<span>|</span>${link(S.links.portfolio, 'Portfolio')}<span>|</span>${esc(S.location)}
           </div>
         </header>
         ${sec('Summary', `<p>AI/ML engineering student who builds LLM applications end to end: multi-agent systems with LangGraph, RAG pipelines with hybrid search, and MCP servers, served through FastAPI and React. I focus on safety, tracing, and measuring results. I'm passionate about learning, and I like to experiment with new tools and ideas.</p>`)}
