@@ -351,8 +351,23 @@ main, .foot { position: relative; z-index: 1; }
 .handoff .btn { justify-self: start; }
 .form-status { font-size: 14px; color: var(--muted); min-height: 1.4em; }
 
-.foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; max-width: 1180px; margin: 60px auto 0; padding: 26px clamp(18px, 5vw, 56px) 40px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13.5px; }
-.foot-dim { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+.foot { text-align: center; padding: 30px 20px 40px; border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; font-family: 'Space Grotesk', sans-serif; }
+.foot-role { color: var(--accent); }
+
+/* ============================================================ expand arrow */
+.expand { margin-top: 14px; border-top: 1px dashed var(--card-border); }
+.exp-btn {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 2px 4px;
+  background: none; border: 0; cursor: pointer; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--accent); text-align: left;
+}
+.exp-btn:hover { color: var(--accent-2); }
+.exp-arrow { width: 22px; height: 22px; padding: 3px; border-radius: 50%; border: 1px solid currentColor; transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+.expand.open .exp-arrow { transform: rotate(180deg); }
+.exp-count { margin-left: 6px; font-size: 11px; padding: 1px 7px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.exp-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .4s cubic-bezier(.2, .8, .2, 1); }
+.expand.open .exp-body { grid-template-rows: 1fr; }
+.exp-inner { overflow: hidden; min-height: 0; opacity: 0; transition: opacity .3s; }
+.expand.open .exp-inner { opacity: 1; padding-top: 8px; }
 
 /* ============================================================ CV viewer */
 .no-scroll { overflow: hidden; }

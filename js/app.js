@@ -44,6 +44,20 @@
       ${sub ? `<p class="sec-sub">${sub}</p>` : ''}
     </div>`;
 
+  // collapsible block with an arrow; content stays in the page for search engines
+  let expId = 0;
+  const expand = (label, body, open = false) => {
+    const id = 'exp' + (++expId);
+    return `
+    <div class="expand ${open ? 'open' : ''}">
+      <button type="button" class="exp-btn" aria-expanded="${open}" aria-controls="${id}">
+        <span>${label}</span>
+        <svg class="exp-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="exp-body" id="${id}" role="region"><div class="exp-inner">${body}</div></div>
+    </div>`;
+  };
+
   // ------------------------------------------------------------ home
   function home() {
     return `
@@ -181,7 +195,7 @@
             <div class="card-k">education</div>
             <div class="edu-school">${esc(e.school)}</div>
             <div class="edu-meta">${esc(e.degree)} · ${esc(e.years)}</div>
-            <div class="chips">${e.coursework.map((c) => `<span class="chip">${esc(c)}</span>`).join('')}</div>
+            ${expand(`Core coursework <span class="exp-count">${e.coursework.length}</span>`, `<div class="chips">${e.coursework.map((c) => `<span class="chip">${esc(c)}</span>`).join('')}</div>`)}
           </div>
           <div class="glass reveal">
             <div class="card-k">research interests</div>
@@ -237,8 +251,6 @@
         <article class="glass study reveal">
           <div class="study-head"><span class="study-no">§${i + 1}</span><h3>${esc(r.title)}</h3></div>
           <div class="chips">${r.tags.map((t) => `<span class="chip">${esc(t)}</span>`).join('')}</div>
-          <div class="study-label">setup</div>
-          <p class="study-text">${esc(r.setup)}</p>
           <div class="study-label">results</div>
           <div class="charts">
             ${r.charts.map((c) => {
@@ -251,9 +263,12 @@
               </figure>`;
             }).join('')}
           </div>
-          <div class="study-label">findings</div>
-          <ol class="findings">${r.findings.map((f) => `<li>${esc(f)}</li>`).join('')}</ol>
-          <a class="text-link" href="${r.repo}" target="_blank" rel="noopener">${ICON.github} code &amp; full write-up ${ICON.arrow}</a>
+          ${expand(`Setup &amp; findings <span class="exp-count">${r.findings.length}</span>`, `
+            <div class="study-label">setup</div>
+            <p class="study-text">${esc(r.setup)}</p>
+            <div class="study-label">findings</div>
+            <ol class="findings">${r.findings.map((f) => `<li>${esc(f)}</li>`).join('')}</ol>
+            <a class="text-link" href="${r.repo}" target="_blank" rel="noopener">${ICON.github} code &amp; full write-up ${ICON.arrow}</a>`)}
         </article>`).join('')}
       </div>`;
   }
@@ -322,7 +337,6 @@
   $('[data-nav]').innerHTML = SECTIONS.slice(1).map((s) => `<a href="#${s.id}" data-link="${s.id}">${badge(s.label)}${s.label}</a>`).join('');
   $('[data-rail]').innerHTML = `<div class="rail-line"><span class="rail-fill"></span></div>` +
     SECTIONS.map((s) => `<a class="rail-node" href="#${s.id}" data-rail-node="${s.id}" tabindex="-1"><i></i><span>${s.label}</span></a>`).join('');
-  $('[data-year]').textContent = new Date().getFullYear();
 
   // typing line
   (function typeLoop() {
@@ -344,6 +358,15 @@
   $('[data-chips]').addEventListener('click', (e) => {
     const b = e.target.closest('[data-demo]');
     if (b) runConsole(+b.dataset.demo, true);
+  });
+
+  // expand / collapse
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('.exp-btn');
+    if (!b) return;
+    const box = b.parentElement, open = !box.classList.contains('open');
+    box.classList.toggle('open', open);
+    b.setAttribute('aria-expanded', String(open));
   });
 
   // projects
