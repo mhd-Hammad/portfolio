@@ -179,7 +179,9 @@
     steps: [
       { e: 'user-main', log: 'task            "add fib() to fib.py and test it"' },
       { e: 'main-agent', log: 'run turn        input listener stays live for steering' },
-      { e: 'memory-setup', log: 'MEMORY.md       load notes from earlier sessions' },
+      { e: 'setup-agent', rev: true, log: 'system_prompt() rebuilt for this turn' },
+      { e: 'memory-setup', rev: true, log: 'memory          read MEMORY.md' },
+      { e: 'memory-setup', log: 'MEMORY.md       notes from earlier sessions' },
       { e: 'setup-agent', log: 'system prompt   base + AGENTS.md + MEMORY.md + skills' },
       { e: 'agent-tools', log: 'tool call       write_file("fib.py")' },
       { e: 'tools-lsp', log: 'lsp             py_compile fib.py → no syntax errors' },
@@ -391,11 +393,11 @@
     const packet = el('circle', { r: 5.5, class: 'dg-packet', filter: `url(#glow-${id})`, opacity: 0 }, svg);
 
     const log = container.querySelector('.trace-log');
-    let stepIdx = 0, raf = 0, timer = 0, playing = !reduce, visible = false, startedAt = 0;
+    let stepIdx = 0, raf = 0, timer = 0, playing = !reduce, visible = false, startedAt = 0, curNode = null;
 
     function reset() {
       cancelAnimationFrame(raf); clearTimeout(timer);
-      stepIdx = 0; startedAt = performance.now(); log.innerHTML = '';
+      stepIdx = 0; curNode = null; startedAt = performance.now(); log.innerHTML = '';
       Object.values(nodeEls).forEach((g) => g.classList.remove('active', 'done'));
       Object.values(paths).forEach(({ hl }) => { hl.style.strokeDasharray = ''; hl.classList.remove('on'); });
       packet.setAttribute('opacity', 0);
@@ -436,6 +438,14 @@
       const { p, hl } = paths[st.e];
       const len = p.getTotalLength();
       const from = st.rev ? e.b : e.a, to = st.rev ? e.a : e.b;
+      // a step that starts somewhere else is a separate run: fade the packet out, restart there
+      if (stepIdx > 0 && from !== curNode) {
+        packet.setAttribute('opacity', 0);
+        activate(from);
+        curNode = from;
+        timer = setTimeout(runStep, 700);
+        return;
+      }
       if (stepIdx === 0) activate(from);
       const dur = Math.max(380, len / SPEED);
       const t0 = performance.now();
@@ -455,6 +465,7 @@
         if (k < 1) raf = requestAnimationFrame(frame);
         else {
           activate(to);
+          curNode = to;
           addLog(st.log, to);
           setTimeout(() => hl.classList.remove('on'), 500);
           stepIdx++;

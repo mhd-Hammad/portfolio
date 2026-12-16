@@ -4,75 +4,44 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Muhammad Hammad · AI/ML Engineer</title>
-  <meta name="description" content="Muhammad Hammad, AI/ML engineer from Lahore. Multi-agent systems with LangGraph, RAG pipelines, and MCP servers, with animated architecture diagrams of each project." />
+  <meta name="description" content="Muhammad Hammad, AI/ML engineer from Lahore. Multi-agent systems with LangGraph, RAG pipelines, and MCP servers, with animated architecture diagrams and measured experiments." />
   <meta property="og:title" content="Muhammad Hammad · AI/ML Engineer" />
   <meta property="og:description" content="Multi-agent systems, RAG pipelines, and MCP servers, with animated architecture diagrams." />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@300;400;600;700&family=Nunito:wght@400;600;700&family=La+Belle+Aurore&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/diagram.css" />
   <script>
-    // apply the saved theme before first paint
-    (function () { try { document.documentElement.className = 'theme-' + (localStorage.getItem('theme') || 'dark'); } catch (e) { document.documentElement.className = 'theme-dark'; } })();
+    (function () { try { document.documentElement.className = 'theme-' + (localStorage.getItem('theme2') || 'dark'); } catch (e) { document.documentElement.className = 'theme-dark'; } })();
   </script>
 </head>
 <body>
-  <div class="app">
-    <!-- window title bar -->
-    <header class="titlebar">
-      <div class="lights"><span class="l-red"></span><span class="l-yellow"></span><span class="l-green"></span></div>
-      <div class="searchbox">
-        <svg viewBox="0 0 24 24" class="ico"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-        <span>hammad — portfolio</span>
-      </div>
-      <button class="hamburger" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
-    </header>
+  <canvas id="swarm" aria-hidden="true"></canvas>
 
-    <section class="workspace">
-      <!-- activity bar with social links -->
-      <nav class="activity" aria-label="Social links"><div class="socials" data-socials></div></nav>
+  <header class="nav">
+    <a class="brand" href="#home"><span class="brand-dot"></span>hammad<span class="brand-dim">.agent</span></a>
+    <nav class="nav-links" data-nav></nav>
+    <div class="nav-right">
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle light / dark theme"></button>
+      <a class="btn btn-sm btn-glow" href="cv.pdf" download="Muhammad_Hammad_CV.pdf">Download CV</a>
+      <button class="icon-btn burger" type="button" data-burger aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
+    </div>
+  </header>
 
-      <!-- explorer -->
-      <aside class="explorer" aria-label="Pages">
-        <div class="explorer-head">EXPLORER</div>
-        <button class="folder" type="button" aria-expanded="true">
-          <span class="chev">▾</span>
-          <svg viewBox="0 0 24 24" class="ico folder-ico"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" fill="#90a4ad"/></svg>
-          <span>portfolio</span>
-        </button>
-        <div class="files" data-files></div>
-      </aside>
+  <aside class="rail" data-rail aria-hidden="true"></aside>
 
-      <!-- editor -->
-      <section class="editor">
-        <div class="tabs" data-tabs role="tablist"></div>
-        <div class="breadcrumbs" data-crumbs></div>
-        <main class="page" data-page tabindex="-1"></main>
-      </section>
-    </section>
+  <main data-main></main>
 
-    <!-- status bar -->
-    <footer class="statusbar">
-      <div class="sb-left">
-        <span class="sb-item">⎇ main</span>
-        <span class="sb-item sb-hide-sm">⊗ 0 ⚠ 0</span>
-        <span class="sb-item sb-socials" data-socials-sm></span>
-      </div>
-      <div class="sb-right">
-        <span class="sb-item sb-hide-sm">Python 3.12</span>
-        <span class="sb-item sb-hide-sm">UTF-8</span>
-        <button class="sb-item sb-theme" type="button" data-theme-btn>◐ <b data-theme-name>dark</b></button>
-      </div>
-      <div class="theme-dialog" data-theme-dialog hidden>
-        <div class="td-head"><span>Choose theme:</span><button type="button" data-theme-close aria-label="Close"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-        <div class="td-opts" data-theme-opts></div>
-      </div>
-    </footer>
-  </div>
+  <footer class="foot">
+    <span>© <span data-year></span> Muhammad Hammad · built with plain HTML, CSS &amp; JS</span>
+    <span class="foot-dim">every diagram is drawn from the real source code</span>
+  </footer>
 
   <script src="js/data.js"></script>
   <script src="js/diagrams.js"></script>
+  <script src="js/swarm.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

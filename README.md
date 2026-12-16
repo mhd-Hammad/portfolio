@@ -1,19 +1,21 @@
 # Muhammad Hammad · Portfolio
 
-A VS Code-style portfolio for an AI/ML engineer. Each project has an **animated architecture diagram** drawn from the project's real source code: the boxes are the actual files and LangGraph nodes, and a request moves through them in the order the code runs, with a live trace log underneath.
+A single-page, agent-themed portfolio for an AI/ML engineer: an animated agent swarm in the background, a hero "agent console" that runs scripted demos, sections that light up like steps of one agent run, and an **animated architecture diagram** for each project drawn from its real source code.
 
 Plain HTML, CSS, and JavaScript. No build step and no dependencies.
 
 ## Files
 
 ```
-index.html          page shell (title bar, explorer, tabs, status bar)
-css/style.css       layout, the three themes, animations
-js/data.js          ALL content: text, skills, projects, certifications, links
+index.html          page shell (nav, progress rail, footer)
+css/style.css       layout, dark/light themes, animations
+css/diagram.css     styles for the architecture diagrams
+js/data.js          ALL content: text, skills, projects, research, certifications, links
+js/app.js           sections, hero console demo, project switcher, theme, contact form
 js/diagrams.js      the animated architecture diagrams
-js/app.js           routing, tabs, themes, page views
+js/swarm.js         the background agent-swarm animation
 assets/favicon.svg
-cv.pdf              add your CV here (the site detects it automatically)
+cv.pdf              your CV
 ```
 
 ## Editing content
@@ -37,4 +39,4 @@ Any static host works. On Vercel: import the GitHub repo, keep the framework pre
 
 ## Credits
 
-Layout inspired by [Muhammad Haris Ahsan's portfolio](https://github.com/Haris-Mughal/Haris-Portfolio) (MIT). The code here is written from scratch.
+The first version was inspired by [Muhammad Haris Ahsan's portfolio](https://github.com/Haris-Mughal/Haris-Portfolio) (MIT). The code here is written from scratch.
