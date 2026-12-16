@@ -424,16 +424,13 @@ button { font: inherit; color: inherit; }
 .cv-fb-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
 
 
-/* tabs are the navigation; the explorer sidebar is not shown */
-.explorer, .hamburger { display: none !important; }
-.activity { border-right: 1px solid var(--border); }
-.tabs { scroll-behavior: smooth; }
-.titlebar { grid-template-columns: 1fr auto 1fr; }
+/* the explorer sidebar is the navigation; the tab bar is not shown */
+.tabs { display: none !important; }
 
 /* ============================================================ responsive */
 @media (max-width: 1279px) {
   .activity { display: none; }
-  .hamburger { display: none; }
+  .hamburger { display: block; }
   .searchbox { width: auto; padding: 0 12px; }
   .explorer {
     position: fixed; top: 0; right: 0; height: 100svh; width: 0; z-index: 50; overflow: hidden;
@@ -485,4 +482,3 @@ button { font: inherit; color: inherit; }
   .paper { padding: 24px 18px 28px; font-size: 12.5px; }
   .p-head h3 { font-size: 24px; }
 }
-@media (max-width: 640px) { .tab { padding: 0 14px; font-size: 13px; } }
