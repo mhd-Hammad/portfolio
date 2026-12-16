@@ -70,6 +70,8 @@
     pageEl.appendChild(wrap);
     r.view(wrap);
     pageEl.scrollTop = 0;
+    const at = document.querySelector('.tab.active');
+    if (at) at.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     document.title = `${r.file} · ${S.name}`;
     explorer.classList.remove('open');
     burger.classList.remove('open');
