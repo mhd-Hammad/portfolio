@@ -395,6 +395,18 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
+  // switch the nav to the menu button whenever the links don't fit (works for any font / zoom level)
+  const navEl = $('.nav'), linksEl = $('[data-nav]');
+  function fitNav() {
+    document.body.classList.remove('nav-compact');
+    const tooWide = linksEl.scrollWidth > linksEl.clientWidth + 1 || navEl.scrollWidth > navEl.clientWidth + 1;
+    document.body.classList.toggle('nav-compact', tooWide);
+    if (!tooWide) document.body.classList.remove('menu-open');
+  }
+  window.addEventListener('resize', fitNav);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNav);
+  fitNav();
+
   // mobile menu
   const burger = $('[data-burger]');
   burger.addEventListener('click', () => {
@@ -465,6 +477,7 @@
     if (!view.dataset.ready) { view.innerHTML = cvPaper(); view.dataset.ready = '1'; }
     view.scrollTop = 0;
     modal.hidden = false;
+    setZoom(fitZoom());
     requestAnimationFrame(() => modal.classList.add('open'));
     document.body.classList.add('no-scroll');
     $('[data-cv-close].icon-btn').focus();
@@ -479,29 +492,40 @@
     if (e.target.closest('[data-cv-open]')) { e.preventDefault(); openCV(); }
     else if (e.target.closest('[data-cv-close]')) closeCV();
   });
-  // zoom: 50% to 200% in steps; the % label resets to 100%
-  const ZOOMS = [0.5, 0.67, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2];
-  let zi = ZOOMS.indexOf(1);
+  // zoom like a PDF viewer: the page opens at "fit width", − / + step through levels,
+  // and the % label returns to fit. When zoomed past the panel width, the page scrolls sideways.
+  const LEVELS = [0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2];
+  const PAGE_W = 820;
   const zoomVal = $('[data-zoom-val]');
-  function setZoom(i) {
-    zi = Math.max(0, Math.min(ZOOMS.length - 1, i));
-    view.style.setProperty('--z', ZOOMS[zi]);
-    zoomVal.textContent = Math.round(ZOOMS[zi] * 100) + '%';
-    $('[data-zoom="-1"]').disabled = zi === 0;
-    $('[data-zoom="1"]').disabled = zi === ZOOMS.length - 1;
+  let z = 1;
+  const fitZoom = () => {
+    if (window.matchMedia('(max-width: 760px)').matches) return 1; // phones reflow the text instead
+    const avail = view.clientWidth - 40;
+    return Math.max(LEVELS[0], Math.min(1, avail / PAGE_W));
+  };
+  function setZoom(next) {
+    z = Math.max(LEVELS[0], Math.min(LEVELS[LEVELS.length - 1], next));
+    view.style.setProperty('--z', z);
+    zoomVal.textContent = Math.round(z * 100) + '%';
+    $('[data-zoom="-1"]').disabled = z <= LEVELS[0] + 1e-6;
+    $('[data-zoom="1"]').disabled = z >= LEVELS[LEVELS.length - 1] - 1e-6;
   }
+  const stepZoom = (dir) => {
+    const next = dir > 0 ? LEVELS.find((l) => l > z + 1e-6) : [...LEVELS].reverse().find((l) => l < z - 1e-6);
+    if (next !== undefined) setZoom(next);
+  };
   $('.cv-zoom').addEventListener('click', (e) => {
     const b = e.target.closest('[data-zoom]');
-    if (b) setZoom(zi + +b.dataset.zoom);
-    else if (e.target.closest('[data-zoom-val]')) setZoom(ZOOMS.indexOf(1));
+    if (b) stepZoom(+b.dataset.zoom);
+    else if (e.target.closest('[data-zoom-val]')) setZoom(fitZoom());
   });
-  setZoom(zi);
+
 
   document.addEventListener('keydown', (e) => {
     if (modal.hidden || e.ctrlKey || e.metaKey) return;
     if (e.key === 'Escape') closeCV();
-    else if (e.key === '+' || e.key === '=') { e.preventDefault(); setZoom(zi + 1); }
-    else if (e.key === '-') { e.preventDefault(); setZoom(zi - 1); }
-    else if (e.key === '0') setZoom(ZOOMS.indexOf(1));
+    else if (e.key === '+' || e.key === '=') { e.preventDefault(); stepZoom(1); }
+    else if (e.key === '-') { e.preventDefault(); stepZoom(-1); }
+    else if (e.key === '0') setZoom(fitZoom());
   });
 })();
