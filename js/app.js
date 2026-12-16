@@ -456,5 +456,29 @@
     if (e.target.closest('[data-cv-open]')) { e.preventDefault(); openCV(); }
     else if (e.target.closest('[data-cv-close]')) closeCV();
   });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) closeCV(); });
+  // zoom: 50% to 200% in steps; the % label resets to 100%
+  const ZOOMS = [0.5, 0.67, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2];
+  let zi = ZOOMS.indexOf(1);
+  const zoomVal = $('[data-zoom-val]');
+  function setZoom(i) {
+    zi = Math.max(0, Math.min(ZOOMS.length - 1, i));
+    view.style.setProperty('--z', ZOOMS[zi]);
+    zoomVal.textContent = Math.round(ZOOMS[zi] * 100) + '%';
+    $('[data-zoom="-1"]').disabled = zi === 0;
+    $('[data-zoom="1"]').disabled = zi === ZOOMS.length - 1;
+  }
+  $('.cv-zoom').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-zoom]');
+    if (b) setZoom(zi + +b.dataset.zoom);
+    else if (e.target.closest('[data-zoom-val]')) setZoom(ZOOMS.indexOf(1));
+  });
+  setZoom(zi);
+
+  document.addEventListener('keydown', (e) => {
+    if (modal.hidden || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'Escape') closeCV();
+    else if (e.key === '+' || e.key === '=') { e.preventDefault(); setZoom(zi + 1); }
+    else if (e.key === '-') { e.preventDefault(); setZoom(zi - 1); }
+    else if (e.key === '0') setZoom(ZOOMS.indexOf(1));
+  });
 })();

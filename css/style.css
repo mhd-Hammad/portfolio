@@ -62,6 +62,7 @@ main, .foot { position: relative; z-index: 1; }
 
 /* ============================================================ buttons & chips */
 .btn {
+  white-space: nowrap;
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
   font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 16px; text-decoration: none;
   padding: 13px 24px; border-radius: 12px; border: 1px solid transparent; color: var(--text);
@@ -112,7 +113,10 @@ main, .foot { position: relative; z-index: 1; }
 .nav-links a.on { color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .nav-links a { display: inline-flex; align-items: center; gap: 7px; }
 .nav-links .ft { min-width: 22px; height: 16px; font-size: 9px; }
-.nav-right { display: flex; align-items: center; gap: 10px; }
+.nav-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.brand { flex-shrink: 0; }
+.nav-links { min-width: 0; }
+.nav-links a { white-space: nowrap; }
 .icon-btn { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--card-border); background: var(--card); cursor: pointer; }
 .icon-btn svg { width: 18px; height: 18px; }
 .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
@@ -368,6 +372,13 @@ main, .foot { position: relative; z-index: 1; }
 .cv-file b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cv-actions { display: flex; align-items: center; gap: 8px; }
 .cv-actions .btn-sm { padding: 7px 14px; }
+.cv-zoom { display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 10px; background: var(--bg-2); border: 1px solid var(--card-border); margin-right: 6px; }
+.cv-zoom button { width: 32px; height: 30px; display: grid; place-items: center; border: 0; border-radius: 7px; background: none; cursor: pointer; color: var(--text); }
+.cv-zoom button:hover:not(:disabled) { background: var(--bg-3); color: var(--accent); }
+.cv-zoom button:disabled { opacity: .35; cursor: default; }
+.cv-zoom svg { width: 16px; height: 16px; }
+.cv-zoom output { min-width: 50px; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; cursor: pointer; }
+.paper { zoom: var(--z, 1); }
 .cv-view { flex: 1; overflow: auto; background: color-mix(in srgb, var(--bg) 60%, #1e2133); padding: 28px 20px 40px; }
 .theme-light .cv-view { background: #dfe2ec; }
 .paper {
@@ -399,8 +410,9 @@ main, .foot { position: relative; z-index: 1; }
 .proj-stage .diagram { background: var(--bg-2); border-radius: 14px; }
 
 /* ============================================================ responsive */
+@media (max-width: 1560px) { .nav-links .ft { display: none; } .nav-links a { padding: 8px 10px; } }
 @media (max-width: 1360px) { .rail { display: none; } }
-@media (max-width: 1200px) {
+@media (max-width: 1360px) {
   .nav-links {
     position: fixed; top: 64px; left: 0; right: 0; flex-direction: column; gap: 2px; padding: 12px 16px 18px;
     background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border);
@@ -431,6 +443,10 @@ main, .foot { position: relative; z-index: 1; }
   .cv-modal { padding: 0; }
   .cv-panel { height: 100svh; border-radius: 0; }
   .cv-newtab { display: none; }
+  .cv-file b { display: none; }
+  .cv-zoom { margin-right: 0; }
+  .cv-zoom button { width: 28px; }
+  .cv-zoom output { min-width: 42px; }
   .cv-view { padding: 12px 8px 30px; }
   .paper { padding: 24px 18px 28px; font-size: 12.5px; }
   .p-head h3 { font-size: 24px; }
