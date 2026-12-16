@@ -27,6 +27,7 @@
     { path: 'about', file: 'about.md', fi: 'md', view: viewAbout },
     { path: 'skills', file: 'skills.yaml', fi: 'yaml', view: viewSkills },
     { path: 'projects', file: 'projects.ipynb', fi: 'nb', view: viewProjects },
+    { path: 'research', file: 'research.md', fi: 'md', view: viewResearch },
     { path: 'certifications', file: 'certifications.json', fi: 'json', view: viewCerts },
     { path: 'contact', file: 'contact.py', fi: 'py', view: viewContact },
   ];
@@ -216,12 +217,10 @@
             <div class="chips">${e.coursework.map((c) => `<span class="chip">${esc(c)}</span>`).join('')}</div>
           </div>
           <div class="deco ind1">}</div>
-        </div>
-        <div class="stats">
-          <div class="stat"><b>${S.projects.length}</b><span>featured AI projects, each with an animated architecture diagram</span></div>
-          <div class="stat"><b>1</b><span>package published on PyPI (sqlite-kb-mcp)</span></div>
-          <div class="stat"><b>${S.certifications.length}</b><span>certifications, from DeepLearning.AI to Google Cloud</span></div>
-          <div class="stat"><b>${esc(S.location.split(',')[0])}</b><span>${esc(S.location)}</span></div>
+          <div class="deco ind1" style="margin-top:14px">research_interests = [</div>
+          <ul class="interests ind2">${S.interests.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+          <div class="deco ind1">]</div>
+          <p class="ind2 about-more">See the measured results on <a href="#/research">research.md</a>.</p>
         </div>
       </div>`;
   }
@@ -277,6 +276,52 @@
         </div>`).join('')}
       <div class="more"><i>More information</i>${cvButtons(true)}</div>`;
     root.querySelectorAll('[data-diagram]').forEach((d) => window.Diagrams.render(d, d.dataset.diagram));
+  }
+
+  function fmt(v, unit) {
+    const s = Number.isInteger(v) ? String(v) : (v < 1 ? v.toFixed(3) : v.toFixed(1));
+    return s + (unit || '');
+  }
+
+  function viewResearch(root) {
+    root.innerHTML = `
+      <div class="page-title"><span class="deco">#</span><h2>Research &amp; <span class="hl">Experiments</span></h2></div>
+      <p class="research-intro">Small experiments I ran inside my projects. Each one starts with a question and reports the numbers I measured.</p>
+      ${S.research.map((r, i) => `
+        <article class="card study">
+          <div class="study-head">
+            <span class="study-no">§${i + 1}</span>
+            <h3>${esc(r.title)}</h3>
+          </div>
+          <div class="chips study-tags">${r.tags.map((t) => `<span class="chip">${esc(t)}</span>`).join('')}</div>
+          <div class="study-label">## Setup</div>
+          <p class="study-text">${esc(r.setup)}</p>
+          <div class="study-label">## Results</div>
+          <div class="charts">
+            ${r.charts.map((c) => {
+              const top = c.best === 'none' ? NaN : Math.max(...c.bars.map((b) => b[1]));
+              return `
+              <figure class="chart">
+                <figcaption>${esc(c.name)}</figcaption>
+                ${c.bars.map(([label, v]) => `
+                  <div class="bar-row">
+                    <span class="bar-label">${esc(label)}</span>
+                    <span class="bar-track"><span class="bar-fill ${v === top && c.bars.length > 1 ? 'best' : ''}" style="--w:${Math.max(0.5, (v / c.max) * 100)}%"></span></span>
+                    <span class="bar-val">${fmt(v, c.unit)}</span>
+                  </div>`).join('')}
+              </figure>`;
+            }).join('')}
+          </div>
+          <div class="study-label">## Findings</div>
+          <ol class="findings">${r.findings.map((f) => `<li>${esc(f)}</li>`).join('')}</ol>
+          <a class="plink" href="${r.repo}" target="_blank" rel="noopener">${ICON.github} Code &amp; full write-up</a>
+        </article>`).join('')}`;
+
+    // grow the bars when each chart scrolls into view
+    const io = new IntersectionObserver((entries) => entries.forEach((en) => {
+      if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+    }), { threshold: 0.3 });
+    root.querySelectorAll('.chart').forEach((c) => io.observe(c));
   }
 
   function viewCerts(root) {
