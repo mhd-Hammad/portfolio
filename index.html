@@ -25,7 +25,7 @@
     <nav class="nav-links" data-nav></nav>
     <div class="nav-right">
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle light / dark theme"></button>
-      <a class="btn btn-sm btn-glow" href="cv.pdf" download="Muhammad_Hammad_CV.pdf">Download CV</a>
+      <button class="btn btn-sm btn-glow" type="button" data-cv-open>View CV</button>
       <button class="icon-btn burger" type="button" data-burger aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
     </div>
   </header>
@@ -33,6 +33,22 @@
   <aside class="rail" data-rail aria-hidden="true"></aside>
 
   <main data-main></main>
+
+  <!-- CV viewer -->
+  <div class="cv-modal" data-cv-modal hidden>
+    <div class="cv-backdrop" data-cv-close></div>
+    <div class="cv-panel" role="dialog" aria-modal="true" aria-labelledby="cv-title">
+      <div class="cv-bar">
+        <span class="cv-file"><span class="ft ft-pdf">pdf</span><b id="cv-title">Muhammad_Hammad_CV.pdf</b></span>
+        <span class="cv-actions">
+          <a class="btn btn-sm btn-glow" href="cv.pdf" download="Muhammad_Hammad_CV.pdf">Download</a>
+          <a class="btn btn-sm btn-ghost cv-newtab" href="cv.pdf" target="_blank" rel="noopener">New tab</a>
+          <button class="icon-btn" type="button" data-cv-close aria-label="Close CV"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        </span>
+      </div>
+      <div class="cv-view" data-cv-view></div>
+    </div>
+  </div>
 
   <footer class="foot">
     <span>© <span data-year></span> Muhammad Hammad · built with plain HTML, CSS &amp; JS</span>

@@ -25,18 +25,21 @@
 
   // ------------------------------------------------------------ sections
   const SECTIONS = [
-    { id: 'home', label: 'home', render: home },
-    { id: 'about', label: 'about', render: about },
-    { id: 'projects', label: 'projects', render: projects },
-    { id: 'research', label: 'research', render: research },
-    { id: 'skills', label: 'toolbelt', render: skills },
-    { id: 'certifications', label: 'credentials', render: certs },
-    { id: 'contact', label: 'contact', render: contact },
+    { id: 'home', label: 'home.py', ft: 'py', render: home },
+    { id: 'about', label: 'about.md', ft: 'md', render: about },
+    { id: 'projects', label: 'projects.ipynb', ft: 'nb', render: projects },
+    { id: 'research', label: 'research.md', ft: 'md', render: research },
+    { id: 'skills', label: 'toolbelt.yaml', ft: 'yml', render: skills },
+    { id: 'certifications', label: 'credentials.json', ft: 'json', render: certs },
+    { id: 'contact', label: 'contact.py', ft: 'py', render: contact },
   ];
+  const FT = Object.fromEntries(SECTIONS.map((s) => [s.label, s.ft]));
+  const badge = (label) => `<span class="ft ft-${FT[label] || 'md'}">${FT[label] || ''}</span>`;
 
   const head = (no, kicker, title, sub) => `
     <div class="sec-head reveal">
-      <span class="sec-kicker"><span class="sec-no">${no}</span>${kicker}</span>
+      <span class="sec-mark" aria-hidden="true">${no}</span>
+      <span class="sec-kicker">${badge(kicker)}${kicker}<span class="sec-no">// ${no}</span></span>
       <h2>${title}</h2>
       ${sub ? `<p class="sec-sub">${sub}</p>` : ''}
     </div>`;
@@ -52,7 +55,7 @@
           <p class="hero-bio reveal">I build LLM systems that <b>plan, use tools, and check their own work</b>: multi-agent apps with LangGraph, RAG with citations, and MCP servers. Then I measure what actually works.</p>
           <div class="hero-cta reveal">
             <a class="btn btn-glow" href="#projects">See the agents I built ${ICON.arrow}</a>
-            <a class="btn btn-ghost" href="cv.pdf" target="_blank" rel="noopener">Open CV</a>
+            <button class="btn btn-ghost" type="button" data-cv-open>View CV</button>
           </div>
           <div class="hero-socials reveal">${socials()}</div>
         </div>
@@ -168,7 +171,7 @@
   function about() {
     const e = S.education;
     return `
-      ${head('01', 'about', 'An engineer who measures', '')}
+      ${head('01', 'about.md', 'An engineer who measures', '')}
       <div class="about-grid">
         <div class="about-text reveal">
           ${S.about.map((p) => `<p>${p}</p>`).join('')}
@@ -191,7 +194,7 @@
   // ------------------------------------------------------------ projects
   function projects() {
     return `
-      ${head('02', 'projects', 'Agents &amp; systems I built', 'Pick one. The diagram below it is drawn from the real code, and a request moves through it in the order the code runs.')}
+      ${head('02', 'projects.ipynb', 'Agents &amp; systems I built', 'Pick one. The diagram below it is drawn from the real code, and a request moves through it in the order the code runs.')}
       <div class="proj-tabs reveal" role="tablist">
         ${S.projects.map((p, i) => `<button type="button" role="tab" class="proj-tab ${i === 0 ? 'on' : ''}" data-proj="${i}" aria-selected="${i === 0}">
             <span class="pt-no">0${i + 1}</span><span class="pt-name">${esc(p.name.split(':')[0])}</span></button>`).join('')}
@@ -228,7 +231,7 @@
   }
   function research() {
     return `
-      ${head('03', 'research', 'Experiments, with numbers', 'Small experiments I ran inside my projects. Each starts with a question and reports what I measured.')}
+      ${head('03', 'research.md', 'Experiments, with numbers', 'Small experiments I ran inside my projects. Each starts with a question and reports what I measured.')}
       <div class="studies">
       ${S.research.map((r, i) => `
         <article class="glass study reveal">
@@ -259,7 +262,7 @@
   function skills() {
     const total = S.skills.reduce((n, g) => n + g.items.length, 0);
     return `
-      ${head('04', 'toolbelt', 'Tools this agent can call', `<span class="mono">tools_loaded = ${total}</span>`)}
+      ${head('04', 'toolbelt.yaml', 'Tools this agent can call', `<span class="mono">tools_loaded = ${total}</span>`)}
       <div class="tool-groups">
         ${S.skills.map((g) => `
           <div class="glass tool-group reveal">
@@ -274,7 +277,7 @@
   // ------------------------------------------------------------ certifications
   function certs() {
     return `
-      ${head('05', 'credentials', 'Verified credentials', '')}
+      ${head('05', 'credentials.json', 'Verified credentials', '')}
       <div class="cert-grid">
         ${S.certifications.map((c) => `
           <div class="glass cert reveal">
@@ -297,7 +300,7 @@
         <div class="form-status" data-status></div>
       </form>` : '';
     return `
-      ${head('06', 'contact', 'Let’s build something', 'The agent hands off here. A real human reads every message.')}
+      ${head('06', 'contact.py', 'Let’s build something', 'The agent hands off here. A real human reads every message.')}
       <div class="contact-grid">
         <div class="glass reach reveal">
           <div class="card-k">reach me</div>
@@ -312,8 +315,11 @@
 
   // ------------------------------------------------------------ mount
   const main = $('[data-main]');
-  main.innerHTML = SECTIONS.map((s) => `<section id="${s.id}" class="sec sec-${s.id}">${s.render()}</section>`).join('');
-  $('[data-nav]').innerHTML = SECTIONS.slice(1).map((s, i) => `<a href="#${s.id}" data-link="${s.id}"><span class="nl-no">0${i + 1}</span>${s.label}</a>`).join('');
+  main.innerHTML = SECTIONS.map((s, i) => `
+    <section id="${s.id}" class="sec sec-${s.id} ${i === 0 ? '' : i % 2 ? 'band' : 'band band-alt'}">
+      <div class="sec-inner">${s.render()}</div>
+    </section>`).join('');
+  $('[data-nav]').innerHTML = SECTIONS.slice(1).map((s) => `<a href="#${s.id}" data-link="${s.id}">${badge(s.label)}${s.label}</a>`).join('');
   $('[data-rail]').innerHTML = `<div class="rail-line"><span class="rail-fill"></span></div>` +
     SECTIONS.map((s) => `<a class="rail-node" href="#${s.id}" data-rail-node="${s.id}" tabindex="-1"><i></i><span>${s.label}</span></a>`).join('');
   $('[data-year]').textContent = new Date().getFullYear();
@@ -399,4 +405,56 @@
     location.href = `mailto:${S.email}?subject=${encodeURIComponent(d.subject)}&body=${encodeURIComponent(`${d.message}\n\nFrom: ${d.email}`)}`;
     st.textContent = 'Opening your email app…';
   });
+
+  // ------------------------------------------------------------ CV viewer
+  const modal = $('[data-cv-modal]'), view = $('[data-cv-view]');
+  let lastFocus = null;
+  // The CV is drawn as a paper page from the same data as the site, so it looks the
+  // same on every device (phones can't show PDFs inline). The real PDF is one click away.
+  function cvPaper() {
+    const e = S.education;
+    const sec = (t, body) => `<h4>${t}</h4>${body}`;
+    const link = (href, label) => `<a href="${href}" target="_blank" rel="noopener">${label}</a>`;
+    return `
+      <article class="paper">
+        <header class="p-head">
+          <h3>${esc(S.name)}</h3>
+          <div class="p-role">${esc(S.role)}</div>
+          <div class="p-contact">
+            ${S.email ? `<a href="mailto:${esc(S.email)}">${esc(S.email)}</a><span>|</span>` : ''}
+            ${link(S.links.linkedin, 'LinkedIn')}<span>|</span>${link(S.links.github, 'GitHub')}<span>|</span>${esc(S.location)}
+          </div>
+        </header>
+        ${sec('Summary', `<p>AI/ML engineering student who builds LLM applications end to end: multi-agent systems with LangGraph, RAG pipelines with hybrid search, and MCP servers, served through FastAPI and React. I focus on safety, tracing, and measuring results. I'm passionate about learning, and I like to experiment with new tools and ideas.</p>`)}
+        ${sec('Education', `<div class="p-row"><b>${esc(e.school)}</b><span>${esc(e.years)}</span></div>
+          <div class="p-row p-sub"><i>${esc(e.degree)}</i><i>Ongoing</i></div>
+          <ul><li>Core coursework: ${e.coursework.map(esc).join(', ')}.</li></ul>`)}
+        ${sec('Technical Skills', `<div class="p-skills">${S.skills.map((g) => `<div><b>${esc(g.group)}:</b> ${g.items.map((x) => esc(x[0])).join(', ')}</div>`).join('')}</div>`)}
+        ${sec('Projects', S.projects.map((p) => `
+          <div class="p-row"><span><b>${esc(p.name)}</b> | <i>${p.stack.map(esc).join(', ')}</i></span>
+            <span>${p.demo ? link(p.demo, esc(p.demoLabel || 'Live Demo')) + ' | ' : ''}${link(p.github, 'GitHub')}</span></div>
+          <ul>${p.points.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`).join(''))}
+        ${sec('Certifications', `<ul>${S.certifications.map((c) => `<li>${esc(c.name)} – ${esc(c.issuer)}${c.url ? ' | ' + link(c.url, 'Credential') : ''}</li>`).join('')}</ul>`)}
+      </article>`;
+  }
+  function openCV() {
+    lastFocus = document.activeElement;
+    if (!view.dataset.ready) { view.innerHTML = cvPaper(); view.dataset.ready = '1'; }
+    view.scrollTop = 0;
+    modal.hidden = false;
+    requestAnimationFrame(() => modal.classList.add('open'));
+    document.body.classList.add('no-scroll');
+    $('[data-cv-close].icon-btn').focus();
+  }
+  function closeCV() {
+    modal.classList.remove('open');
+    document.body.classList.remove('no-scroll');
+    setTimeout(() => { modal.hidden = true; }, reduce ? 0 : 250);
+    if (lastFocus) lastFocus.focus();
+  }
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-cv-open]')) { e.preventDefault(); openCV(); }
+    else if (e.target.closest('[data-cv-close]')) closeCV();
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) closeCV(); });
 })();
