@@ -42,12 +42,12 @@ window.SITE = {
 
   skills: [
     { group: 'Languages', items: [['Python', '#3776AB'], ['JavaScript', '#F7DF1E']] },
-    { group: 'AI / ML', items: [['PyTorch', '#EE4C2C'], ['TensorFlow', '#FF6F00'], ['Keras', '#D00000'], ['Scikit-Learn', '#F7931E']] },
+    { group: 'AI / ML', items: [['TensorFlow', '#FF6F00'], ['Keras', '#D00000'], ['Scikit-Learn', '#F7931E']] },
     { group: 'LLM Apps & Agents', items: [['LangChain', '#3fb950'], ['LangGraph', '#2dd4bf'], ['Pydantic AI', '#E92063'], ['MCP', '#a78bfa'], ['RAG', '#58a6ff']] },
     { group: 'Databases', items: [['PostgreSQL', '#4169E1'], ['SQLite', '#44a1d8'], ['Qdrant', '#DC244C'], ['Pinecone', '#a3a3a3']] },
-    { group: 'Tracing & Guardrails', items: [['Langfuse', '#f5a524'], ['Opik', '#1E88E5'], ['Lakera Guard', '#6C47FF'], ['Llama Guard', '#0467DF']] },
+    { group: 'Tracing & Guardrails', items: [['Langfuse', '#f5a524'], ['Opik', '#1E88E5'], ['Lakera Guard', '#6C47FF']] },
     { group: 'Backend & Frontend', items: [['FastAPI', '#009688'], ['REST APIs', '#26a69a'], ['Streamlit', '#FF4B4B'], ['React', '#61DAFB']] },
-    { group: 'Cloud & DevOps', items: [['AWS', '#FF9900'], ['Docker', '#2496ED'], ['Git', '#F05032'], ['GitHub', '#8b949e']] },
+    { group: 'DevOps & Tools', items: [['Docker', '#2496ED'], ['Git', '#F05032'], ['GitHub', '#8b949e']] },
   ],
 
   certifications: [
@@ -55,7 +55,6 @@ window.SITE = {
     { name: 'AI Agents and Agentic AI Architecture in Python', issuer: 'Vanderbilt University', url: 'https://www.coursera.org/account/accomplishments/verify/YA8FQLRJ5UXO' },
     { name: 'Build and Deploy Machine Learning Solutions on Vertex AI', issuer: 'Google Cloud', url: 'https://www.credly.com/badges/334ccd7f-c0f7-4a50-8f89-0ec7cc497230' },
     { name: 'Aspire Leaders Program', issuer: 'Aspire Institute (founded at Harvard Business School)', url: '' },
-    { name: 'AWS AI Practitioner Challenge', issuer: 'Udacity', url: 'https://cdn.getblueshift.com/bee/images/ed5b8755-0989-4944-9ca5-287bb68e4a22/Challenge%20Completion%20Badge_Light.png' },
   ],
 
   // Shown on about.md. Each one is backed by a project or experiment below.
