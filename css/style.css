@@ -54,8 +54,8 @@ button { font: inherit; color: inherit; }
   width: min(560px, 50vw); justify-content: center;
 }
 .searchbox span { font-size: 13px; }
-.hamburger { display: none; width: 40px; height: 40px; background: none; border: 0; cursor: pointer; padding: 8px; }
-.hamburger span { display: block; height: 2px; background: var(--text); margin: 5px 0; transition: transform .25s, opacity .25s; }
+.hamburger { display: none; width: 40px; height: 36px; background: var(--bg-3); border: 1px solid var(--accent); border-radius: 8px; cursor: pointer; padding: 7px 9px; }
+.hamburger span { display: block; height: 2px; background: var(--accent); margin: 4px 0; transition: transform .25s, opacity .25s; }
 .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
 .hamburger.open span:nth-child(2) { opacity: 0; }
 .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
