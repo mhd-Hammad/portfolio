@@ -1,2 +1,8 @@
 .DS_Store
 node_modules/
+tools/robot/cfg/
+tools/robot/tmp/
+tools/robot/renders/
+tools/robot/previews*/
+tools/robot/__pycache__/
+*.blend1
