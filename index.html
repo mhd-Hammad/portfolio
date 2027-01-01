@@ -1,99 +1,543 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Muhammad Hammad · AI/ML Engineer</title>
-  <meta name="description" content="Muhammad Hammad, AI/ML engineer from Lahore. Multi-agent systems with LangGraph, RAG pipelines, and MCP servers, with animated architecture diagrams of each project." />
-  <meta property="og:title" content="Muhammad Hammad · AI/ML Engineer" />
-  <meta property="og:description" content="Multi-agent systems, RAG pipelines, and MCP servers, with animated architecture diagrams." />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Muhammad Hammad · AI engineer building agents and RAG systems</title>
+  <meta name="description" content="Muhammad Hammad is an AI engineer in Lahore who builds agents and RAG systems with citations, security guardrails, private data handling, full tracing and human approval." />
+  <link rel="canonical" href="https://mhd-hammad.github.io/portfolio/" />
+  <meta name="theme-color" content="#F2ECE1" />
+  <meta name="color-scheme" content="light" />
+  <meta name="author" content="Muhammad Hammad" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Muhammad Hammad" />
+  <meta property="og:title" content="Muhammad Hammad · AI engineer" />
+  <meta property="og:description" content="I build agents that retrieve, reason and act: RAG with citations, multi-agent systems, guardrails, PII masking and full tracing." />
+  <meta property="og:url" content="https://mhd-hammad.github.io/portfolio/" />
+  <meta property="og:image" content="https://mhd-hammad.github.io/portfolio/assets/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Muhammad Hammad, AI engineer. Who is Muhammad Hammad, and can he build my AI system?" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Muhammad Hammad · AI engineer" />
+  <meta name="twitter:description" content="I build agents that retrieve, reason and act: RAG with citations, multi-agent systems, guardrails, PII masking and full tracing." />
+  <meta name="twitter:image" content="https://mhd-hammad.github.io/portfolio/assets/og.png" />
+
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@300;400;600;700&family=Nunito:wght@400;600;700&family=La+Belle+Aurore&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=202612160806" />
+  <link rel="preconnect" href="https://unpkg.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" />
+  <link rel="stylesheet" href="css/style.css" />
+
   <script>
-    // apply the saved theme before first paint
-    (function () { try { document.documentElement.className = 'theme-' + (localStorage.getItem('theme') || 'dark'); } catch (e) { document.documentElement.className = 'theme-dark'; } })();
+    // Feature flags before first paint: js, reduced motion.
+    (function (d) {
+      d.className = d.className.replace('no-js', 'js');
+      if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('reduced-motion');
+    })(document.documentElement);
   </script>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Muhammad Hammad",
+      "jobTitle": "AI engineer",
+      "description": "AI engineer who builds agents and RAG systems with citations, security guardrails, private data handling, full tracing and human approval.",
+      "url": "https://mhd-hammad.github.io/portfolio/",
+      "image": "https://mhd-hammad.github.io/portfolio/assets/og.png",
+      "email": "mailto:hamaadhaneef533@gmail.com",
+      "address": { "@type": "PostalAddress", "addressLocality": "Lahore", "addressCountry": "PK" },
+      "alumniOf": { "@type": "CollegeOrUniversity", "name": "COMSATS University Islamabad, Lahore Campus" },
+      "knowsAbout": ["Retrieval-augmented generation", "Multi-agent systems", "LangGraph", "Model Context Protocol", "LLM guardrails", "LLM tracing and evaluation", "FastAPI", "PyTorch"],
+      "sameAs": ["https://github.com/mhd-Hammad", "https://www.linkedin.com/in/muhammad-hammad-592337259/"]
+    }
+  </script>
+
+  <!-- GSAP + ScrollTrigger + Lenis (classic deferred scripts; run before the module below) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
+  <script type="module" src="js/main.js"></script>
 </head>
+
 <body>
-  <div class="app">
-    <!-- window title bar -->
-    <header class="titlebar">
-      <div class="lights"><span class="l-red"></span><span class="l-yellow"></span><span class="l-green"></span></div>
-      <div class="searchbox">
-        <svg viewBox="0 0 24 24" class="ico"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-        <span>hammad — portfolio</span>
-      </div>
-      <button class="hamburger" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
-    </header>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <a class="skip-link" href="#projects">Skip to projects</a>
 
-    <section class="workspace">
-      <!-- activity bar with social links -->
-      <nav class="activity" aria-label="Social links"><div class="socials" data-socials></div></nav>
+  <!-- The single WebGL canvas. Purely decorative: every idea is also in the text. -->
+  <div class="stage" aria-hidden="true">
+    <canvas class="stage__canvas" id="stage"></canvas>
+    <div class="stage__veil"></div>
+  </div>
 
-      <!-- explorer -->
-      <aside class="explorer" aria-label="Pages">
-        <div class="explorer-head">EXPLORER</div>
-        <button class="folder" type="button" aria-expanded="true">
-          <span class="chev">▾</span>
-          <svg viewBox="0 0 24 24" class="ico folder-ico"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" fill="#90a4ad"/></svg>
-          <span>portfolio</span>
-        </button>
-        <div class="files" data-files></div>
-      </aside>
+  <header class="topbar" id="top">
+    <a class="brand" href="#ch-0" aria-label="Muhammad Hammad, back to the start">
+      <span class="brand__mark" aria-hidden="true">MH</span>
+      <span class="brand__name">Muhammad Hammad</span>
+    </a>
+    <p class="topbar__now mono" aria-hidden="true"><span data-now-num>00</span> · <span data-now-label>The question</span></p>
+    <nav class="topnav" aria-label="Main">
+      <ul>
+        <li><a href="#ch-1">Story</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#research">Research</a></li>
+        <li><a href="cv.pdf" target="_blank" rel="noopener">CV</a></li>
+        <li><a class="topnav__cta" href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
 
-      <!-- editor -->
-      <section class="editor">
-        <div class="tabs" data-tabs role="tablist"></div>
-        <div class="breadcrumbs" data-crumbs></div>
-        <main class="page" data-page tabindex="-1"></main>
+  <!-- Chapter progress rail -->
+  <nav class="rail" aria-label="Story chapters">
+    <ol>
+      <li><a href="#ch-0" data-rail="0"><span class="rail__dot"></span><span class="rail__label"><span class="rail__num">00</span> The question</span></a></li>
+      <li><a href="#ch-1" data-rail="1"><span class="rail__dot"></span><span class="rail__label"><span class="rail__num">01</span> Read</span></a></li>
+      <li><a href="#ch-2" data-rail="2"><span class="rail__dot"></span><span class="rail__label"><span class="rail__num">02</span> Understand</span></a></li>
+      <li><a href="#ch-3" data-rail="3"><span class="rail__dot"></span><span class="rail__label"><span class="rail__num">03</span> Retrieve</span></a></li>
+      <li><a href="#ch-4" data-rail="4"><span class="rail__dot"></span><span class="rail__label"><span class="rail__num">04</span> Act</span></a></li>
+      <li class="rail__group"><a href="#ch-5" data-rail="5"><span class="rail__dot"></span><span class="rail__label"><span class="rail__num">05</span> Protect</span></a></li>
+      <li class="rail__group"><a href="#ch-6" data-rail="6"><span class="rail__dot"></span><span class="rail__label"><span class="rail__num">06</span> Keep private</span></a></li>
+      <li class="rail__group"><a href="#ch-7" data-rail="7"><span class="rail__dot"></span><span class="rail__label"><span class="rail__num">07</span> Show every step</span></a></li>
+      <li><a href="#ch-8" data-rail="8"><span class="rail__dot"></span><span class="rail__label"><span class="rail__num">08</span> Answer</span></a></li>
+    </ol>
+    <span class="rail__meter" aria-hidden="true"><span data-rail-fill></span></span>
+  </nav>
+
+  <main id="main" tabindex="-1">
+
+    <!-- ===================================================== STORY -->
+    <div class="story" id="story">
+
+      <!-- 00 · The question -->
+      <section class="chapter chapter--hero" id="ch-0" data-chapter="0" data-label="The question" aria-labelledby="hero-name">
+        <div class="hero">
+          <p class="label mono"><span class="label__num">00</span> · The question</p>
+          <h1 class="hero__name display" id="hero-name">Muhammad Hammad</h1>
+          <p class="hero__role">AI engineer. I build agents that retrieve, reason and act.</p>
+
+          <div class="ask" role="group" aria-label="The visitor's question">
+            <span class="ask__who mono" aria-hidden="true">You</span>
+            <p class="ask__text">
+              <span class="sr-only">Who is Muhammad Hammad, and can he build my AI system?</span>
+              <span class="ask__typed" aria-hidden="true" data-type="Who is Muhammad Hammad, and can he build my AI system?">Who is Muhammad Hammad, and can he build my AI system?</span><span class="ask__caret" aria-hidden="true"></span>
+            </p>
+            <span class="ask__send" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+            </span>
+          </div>
+
+          <p class="hero__lede">Ask a question. Watch how an AI system answers it.</p>
+
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="#ch-1" data-scroll-to="#ch-1">Start the story
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+            </a>
+            <a class="btn btn--ghost" href="#projects" data-scroll-to="#projects">Skip to projects</a>
+          </div>
+        </div>
+        <p class="hero__hint mono" aria-hidden="true">Scroll · 9 steps · about 2 minutes</p>
       </section>
-    </section>
 
-    <!-- status bar -->
-    <footer class="statusbar">
-      <div class="sb-left">
-        <span class="sb-item">⎇ main</span>
-        <span class="sb-item sb-hide-sm">⊗ 0 ⚠ 0</span>
-        <span class="sb-item sb-socials" data-socials-sm></span>
-      </div>
-      <div class="sb-right">
-        <span class="sb-item sb-hide-sm">Python 3.12</span>
-        <span class="sb-item sb-hide-sm">UTF-8</span>
-        <button class="sb-item sb-theme" type="button" data-theme-btn>◐ <b data-theme-name>dark</b></button>
-      </div>
-      <div class="theme-dialog" data-theme-dialog hidden>
-        <div class="td-head"><span>Choose theme:</span><button type="button" data-theme-close aria-label="Close"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-        <div class="td-opts" data-theme-opts></div>
-      </div>
-    </footer>
-  </div>
+      <!-- 01 · Read -->
+      <section class="chapter" id="ch-1" data-chapter="1" data-label="Read" aria-labelledby="ch-1-title">
+        <article class="card" data-lenis-prevent>
+          <p class="label mono"><span class="label__num">01</span> · Read</p>
+          <h2 class="display card__title" id="ch-1-title">First, the question is read in pieces.</h2>
+          <p class="card__lede">AI reads text in pieces and decides which pieces matter.</p>
+          <details class="hood">
+            <summary><span>Under the hood</span><span class="hood__icon" aria-hidden="true"></span></summary>
+            <div class="hood__body">
+              <p>A model splits text into tokens, then attention weighs how much each token should look at every other one. That is why "build" and "AI system" pull toward each other in the question above.</p>
+              <dl class="facts">
+                <div><dt>Where he learned it</dt><dd>BS Artificial Intelligence at COMSATS: Machine Learning, Deep Learning, Knowledge Representation and Reasoning</dd></div>
+                <div><dt>Hands-on</dt><dd>LLM fine-tuning; TensorFlow, Keras, PyTorch</dd></div>
+              </dl>
+            </div>
+          </details>
+        </article>
+      </section>
 
-  <!-- CV viewer -->
-  <div class="cv-modal" data-cv-modal hidden>
-    <div class="cv-backdrop" data-cv-close></div>
-    <div class="cv-panel" role="dialog" aria-modal="true" aria-labelledby="cv-title">
-      <div class="cv-bar">
-        <span class="cv-file"><span class="ft ft-pdf">pdf</span><b id="cv-title">Muhammad_Hammad_CV.pdf</b></span>
-        <span class="cv-actions">
-          <span class="cv-zoom" role="group" aria-label="Zoom">
-            <button type="button" data-zoom="-1" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
-            <output data-zoom-val title="Reset zoom">100%</output>
-            <button type="button" data-zoom="1" aria-label="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg></button>
-          </span>
-          <a class="btn btn-sm btn-glow" href="cv.pdf" download="Muhammad_Hammad_CV.pdf">Download</a>
-          <a class="btn btn-sm btn-ghost cv-newtab" href="cv.pdf" target="_blank" rel="noopener">New tab</a>
-          <button class="icon-btn" type="button" data-cv-close aria-label="Close CV"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-        </span>
+      <!-- 02 · Understand -->
+      <section class="chapter" id="ch-2" data-chapter="2" data-label="Understand" aria-labelledby="ch-2-title">
+        <article class="card" data-lenis-prevent>
+          <p class="label mono"><span class="label__num">02</span> · Understand</p>
+          <h2 class="display card__title" id="ch-2-title">Then meaning becomes a map.</h2>
+          <p class="card__lede">Meaning becomes position: similar ideas end up close together.</p>
+          <details class="hood">
+            <summary><span>Under the hood</span><span class="hood__icon" aria-hidden="true"></span></summary>
+            <div class="hood__body">
+              <p>An embedding model turns text into vectors. Nearby vectors mean similar ideas, which is what makes semantic search work. In rag-from-scratch he used all-MiniLM-L6-v2 for this.</p>
+              <p class="hood__sub mono">The map of his work</p>
+              <dl class="facts">
+                <div><dt>Agents</dt><dd><a href="https://github.com/mhd-Hammad/mazdor">Mazdor</a>, <a href="https://github.com/mhd-Hammad/bank-multiagent">Bank multi-agent</a></dd></div>
+                <div><dt>Retrieval</dt><dd><a href="https://github.com/mhd-Hammad/immigration-rag">Immigration RAG</a>, <a href="https://github.com/mhd-Hammad/rag-from-scratch">rag-from-scratch</a>, <a href="https://github.com/mhd-Hammad/mcp-knowledge-base">MCP knowledge base</a></dd></div>
+                <div><dt>Computer vision</dt><dd><a href="https://github.com/mhd-Hammad/Engade">Engade</a></dd></div>
+                <div><dt>Backend</dt><dd><a href="https://github.com/mhd-Hammad/shipment-management-fastapi">Shipment API</a></dd></div>
+                <div><dt>Also on the map</dt><dd><a href="https://github.com/mhd-Hammad/VoxShield">VoxShield</a></dd></div>
+              </dl>
+            </div>
+          </details>
+        </article>
+      </section>
+
+      <!-- 03 · Retrieve -->
+      <section class="chapter" id="ch-3" data-chapter="3" data-label="Retrieve" aria-labelledby="ch-3-title">
+        <article class="card" data-lenis-prevent>
+          <p class="label mono"><span class="label__num">03</span> · Retrieve</p>
+          <h2 class="display card__title" id="ch-3-title">The answer comes from real sources.</h2>
+          <p class="card__lede">Good AI answers from real sources, and shows them.</p>
+          <details class="hood">
+            <summary><span>Under the hood</span><span class="hood__icon" aria-hidden="true"></span></summary>
+            <div class="hood__body">
+              <h3 class="hood__h">Immigration Law RAG</h3>
+              <p>Cited answers on US employment-based immigration law, over 4,862 law clauses and 5,542 decision passages. A LangGraph pipeline masks PII, checks scope, runs hybrid search with reranking in Qdrant, generates the answer and verifies every citation. In the React UI each citation opens its source with the matching sentence highlighted.</p>
+              <p class="stack mono">LangGraph · LangChain · Qdrant · FastAPI · React · Langfuse</p>
+              <p class="links"><a href="https://github.com/mhd-Hammad/immigration-rag">Code</a><a href="https://immigration-rag.coaade.app/">Live demo</a></p>
+
+              <h3 class="hood__h">rag-from-scratch</h3>
+              <p>No frameworks. Three chunking strategies compared with semantic, BM25 and hybrid (RRF) search.</p>
+              <ul class="bars" aria-label="Hit rate by setup">
+                <li><span>Sections + Semantic</span><span class="bar"><span style="--v:.800"></span></span><b>80.0%</b></li>
+                <li><span>Recursive + Semantic</span><span class="bar"><span style="--v:.867"></span></span><b>86.7%</b></li>
+                <li class="is-best"><span>Sections + Hybrid</span><span class="bar"><span style="--v:.933"></span></span><b>93.3%</b></li>
+              </ul>
+              <p class="links"><a href="https://github.com/mhd-Hammad/rag-from-scratch">Code</a></p>
+
+              <h3 class="hood__h">MCP knowledge base</h3>
+              <p>An MCP server that gives AI assistants a persistent, searchable knowledge base: 6 tools, 2 resources and 2 prompts on SQLite with FTS5 ranked search. Tested end to end with the Mazdor coding agent.</p>
+              <p class="links"><a href="https://github.com/mhd-Hammad/mcp-knowledge-base">Code</a><a href="https://pypi.org/project/sqlite-kb-mcp/">PyPI: sqlite-kb-mcp</a></p>
+            </div>
+          </details>
+        </article>
+      </section>
+
+      <!-- 04 · Act -->
+      <section class="chapter" id="ch-4" data-chapter="4" data-label="Act" aria-labelledby="ch-4-title">
+        <article class="card" data-lenis-prevent>
+          <p class="label mono"><span class="label__num">04</span> · Act</p>
+          <h2 class="display card__title" id="ch-4-title">Agents do the work. A person says yes.</h2>
+          <p class="card__lede">Several AI agents split the work, and a human approves every action.</p>
+          <details class="hood">
+            <summary><span>Under the hood</span><span class="hood__icon" aria-hidden="true"></span></summary>
+            <div class="hood__body">
+              <h3 class="hood__h">Bank support multi-agent</h3>
+              <p>A LangGraph coordinator hands work to three agents (accounts, transactions, service), and is the only one that replies. They read Apache Fineract through separate MCP servers, each with its own least-privilege login: 120 mock customers and 13,667 transactions.</p>
+              <p>Confirm-before-execute: the model only prepares a change. Nothing runs until the customer presses Confirm.</p>
+              <p class="stack mono">LangGraph · FastAPI · React · PostgreSQL · Apache Fineract · MCP · Langfuse</p>
+              <p class="links"><a href="https://github.com/mhd-Hammad/bank-multiagent">Code</a></p>
+
+              <h3 class="hood__h">Mazdor, a coding agent from scratch</h3>
+              <p>A terminal coding agent with 9 tools that plans, edits files, runs commands in a Docker sandbox and searches the web. Hand-built agent loop, live mid-task steering, parallel read-only subagents and an MCP client for external tool servers.</p>
+              <p class="stack mono">Python · Pydantic AI · asyncio · Docker · MCP · Opik</p>
+              <p class="links"><a href="https://github.com/mhd-Hammad/mazdor">Code</a></p>
+            </div>
+          </details>
+        </article>
+      </section>
+
+      <!-- Trust layer: 05–07 -->
+      <div class="trust-layer" aria-label="Trust layer">
+
+      <!-- 05 · Protect -->
+      <section class="chapter" id="ch-5" data-chapter="5" data-label="Protect" aria-labelledby="ch-5-title">
+        <article class="card" data-lenis-prevent>
+          <p class="label mono"><span class="label__num">05</span> · Protect <span class="label__tag">Trust layer</span></p>
+          <h2 class="display card__title" id="ch-5-title">Attacks are caught at the door.</h2>
+          <p class="card__lede">AI gets attacked through its inputs. My systems catch attacks and limit what each agent is allowed to do.</p>
+          <details class="hood">
+            <summary><span>Under the hood</span><span class="hood__icon" aria-hidden="true"></span></summary>
+            <div class="hood__body">
+              <p>In the bank system every message passes PII redaction, then four local rules, then Lakera Guard. He tested it with 16 attack messages and 10 normal messages, all written by him.</p>
+              <ul class="bars bars--count" aria-label="Attacks blocked, of 16">
+                <li><span>Local rules only</span><span class="bar"><span style="--v:.5"></span></span><b>8 / 16</b></li>
+                <li class="is-best"><span>With Lakera Guard</span><span class="bar"><span style="--v:1"></span></span><b>16 / 16</b></li>
+              </ul>
+              <p>No normal customer message was wrongly blocked (0 of 10). Limit: the attack set is small and well known, so it says nothing about new attacks.</p>
+              <dl class="facts">
+                <div><dt>Least privilege</dt><dd>Each MCP server has its own login. The model only prepares changes; the customer confirms them.</dd></div>
+                <div><dt>Sandbox</dt><dd>Mazdor runs its commands inside a Docker container.</dd></div>
+                <div><dt>Access control</dt><dd>Shipment API: JWT login with argon2 and per-seller access.</dd></div>
+              </dl>
+              <p class="links"><a href="https://github.com/mhd-Hammad/bank-multiagent">Bank multi-agent</a><a href="https://github.com/mhd-Hammad/mazdor">Mazdor</a><a href="https://github.com/mhd-Hammad/shipment-management-fastapi">Shipment API</a></p>
+            </div>
+          </details>
+        </article>
+      </section>
+
+      <!-- 06 · Keep private -->
+      <section class="chapter" id="ch-6" data-chapter="6" data-label="Keep private" aria-labelledby="ch-6-title">
+        <article class="card" data-lenis-prevent>
+          <p class="label mono"><span class="label__num">06</span> · Keep private <span class="label__tag">Trust layer</span></p>
+          <h2 class="display card__title" id="ch-6-title">The model never sees your name.</h2>
+          <p class="card__lede">Personal data stays private. The model sees only what it needs.</p>
+          <details class="hood">
+            <summary><span>Under the hood</span><span class="hood__icon" aria-hidden="true"></span></summary>
+            <div class="hood__body">
+              <dl class="facts">
+                <div><dt>Immigration RAG</dt><dd>The first pipeline step, <code>mask_pii</code>, masks personal details with GLiNER on ONNX before any model sees the question.</dd></div>
+                <div><dt>Bank multi-agent</dt><dd><code>redact()</code> removes card numbers and phone numbers before the guardrails and agents. Langfuse records the steps, not the message text. The whole system runs on mock data.</dd></div>
+                <div><dt>Engade</dt><dd>A real-time classroom engagement monitor that runs locally and stores no video.</dd></div>
+              </dl>
+              <p class="links"><a href="https://github.com/mhd-Hammad/immigration-rag">Immigration RAG</a><a href="https://github.com/mhd-Hammad/bank-multiagent">Bank multi-agent</a><a href="https://github.com/mhd-Hammad/Engade">Engade</a></p>
+            </div>
+          </details>
+        </article>
+      </section>
+
+      <!-- 07 · Show every step -->
+      <section class="chapter" id="ch-7" data-chapter="7" data-label="Show every step" aria-labelledby="ch-7-title">
+        <article class="card" data-lenis-prevent>
+          <p class="label mono"><span class="label__num">07</span> · Show every step <span class="label__tag">Trust layer</span></p>
+          <h2 class="display card__title" id="ch-7-title">Every step leaves a trace.</h2>
+          <p class="card__lede">If you can't see what an AI did, you can't trust it. Every step is recorded and measured.</p>
+          <details class="hood">
+            <summary><span>Under the hood</span><span class="hood__icon" aria-hidden="true"></span></summary>
+            <div class="hood__body">
+              <dl class="facts">
+                <div><dt>Tracing</dt><dd>Langfuse in Immigration RAG (one trace per question) and Bank multi-agent. Opik in Mazdor, with an eval harness for benchmarks and regressions.</dd></div>
+                <div><dt>Checks</dt><dd>Immigration RAG verifies citations and drops any source tag it can't match. Bank agents passed 20 of 20 questions checked by code against real bank values.</dd></div>
+              </dl>
+              <h3 class="hood__h">What does an MCP boundary cost?</h3>
+              <ul class="bars bars--ms" aria-label="Time per tool call">
+                <li><span>In-process</span><span class="bar"><span style="--v:.545"></span></span><b>218 ms</b></li>
+                <li><span>Through MCP</span><span class="bar"><span style="--v:.928"></span></span><b>371 ms</b></li>
+              </ul>
+              <p>About 150 ms per call: the price of separate servers with their own logins (30 calls, one run). A balance question took 4 model calls, about 4,600 input and 175 output tokens: roughly half a cent.</p>
+              <p class="links"><a href="https://github.com/mhd-Hammad/bank-multiagent">Bank multi-agent</a><a href="https://github.com/mhd-Hammad/immigration-rag">Immigration RAG</a><a href="https://github.com/mhd-Hammad/mazdor">Mazdor</a></p>
+            </div>
+          </details>
+        </article>
+      </section>
+
       </div>
-      <div class="cv-view" data-cv-view></div>
+
+      <!-- 08 · Answer -->
+      <section class="chapter chapter--answer" id="ch-8" data-chapter="8" data-label="Answer" aria-labelledby="ch-8-title">
+        <article class="answer" data-lenis-prevent>
+          <p class="label mono"><span class="label__num">08</span> · Answer</p>
+          <h2 class="sr-only" id="ch-8-title">The answer</h2>
+          <div class="answer__q"><span class="mono">You</span> Who is Muhammad Hammad, and can he build my AI system?</div>
+          <p class="answer__text display">
+            Muhammad Hammad is an AI engineer in Lahore who builds agents and RAG systems with citations<a class="cite" href="https://github.com/mhd-Hammad/immigration-rag" aria-label="Source 1: immigration-rag on GitHub">[1]</a>, security guardrails, private data handling, human approval<a class="cite" href="https://github.com/mhd-Hammad/bank-multiagent" aria-label="Source 2: bank-multiagent on GitHub">[2]</a> and full tracing<a class="cite" href="https://github.com/mhd-Hammad/mazdor" aria-label="Source 3: mazdor on GitHub">[3]</a>.
+          </p>
+          <ul class="badges" aria-label="Trust checks">
+            <li><a href="#ch-3"><span class="badge__tick" aria-hidden="true"></span>Sources cited</a></li>
+            <li><a href="#ch-5"><span class="badge__tick" aria-hidden="true"></span>Attacks blocked</a></li>
+            <li><a href="#ch-6"><span class="badge__tick" aria-hidden="true"></span>Personal data masked</a></li>
+            <li><a href="#ch-7"><span class="badge__tick" aria-hidden="true"></span>Every step traced</a></li>
+          </ul>
+          <ol class="sources">
+            <li id="src-1"><span class="mono">[1]</span> <a href="https://github.com/mhd-Hammad/immigration-rag">immigration-rag</a> · cited answers over 4,862 law clauses · <a href="https://immigration-rag.coaade.app/">live demo</a></li>
+            <li id="src-2"><span class="mono">[2]</span> <a href="https://github.com/mhd-Hammad/bank-multiagent">bank-multiagent</a> · PII redaction, Lakera Guard, confirm-before-execute</li>
+            <li id="src-3"><span class="mono">[3]</span> <a href="https://github.com/mhd-Hammad/mazdor">mazdor</a> · coding agent with an eval harness traced in Opik</li>
+            <li><span class="mono">CV</span> <a href="cv.pdf" target="_blank" rel="noopener">Muhammad_Hammad_CV.pdf</a></li>
+          </ol>
+          <div class="answer__actions">
+            <a class="btn btn--primary" href="mailto:hamaadhaneef533@gmail.com?subject=Working%20together">Work with me</a>
+            <a class="btn btn--ghost" href="#projects" data-scroll-to="#projects">See all projects</a>
+          </div>
+        </article>
+      </section>
     </div>
-  </div>
 
-  <script src="js/data.js?v=202612160806"></script>
-  <script src="js/diagrams.js?v=202612160806"></script>
-  <script src="js/app.js?v=202612160806"></script>
+    <!-- ===================================================== AFTER THE STORY -->
+    <div class="after">
+
+      <section class="section" id="projects" aria-labelledby="projects-title" tabindex="-1">
+        <header class="section__head">
+          <p class="label mono">Index · Work</p>
+          <h2 class="display section__title" id="projects-title">All projects</h2>
+          <p class="section__lede">The systems behind the story, with code for each one.</p>
+        </header>
+
+        <ul class="grid" role="list">
+          <li class="proj proj--feature">
+            <p class="proj__kind mono">Agents · Coding</p>
+            <h3 class="proj__name">Mazdor</h3>
+            <p class="proj__sum">A terminal coding agent built from scratch with 9 tools. It plans, edits files, runs commands in a Docker sandbox, searches the web and uses read-only subagents.</p>
+            <p class="proj__stack mono">Python · Pydantic AI · asyncio · Docker · MCP · Opik</p>
+            <p class="proj__links"><a href="https://github.com/mhd-Hammad/mazdor">Code<span class="sr-only"> for Mazdor</span></a></p>
+          </li>
+          <li class="proj proj--feature">
+            <p class="proj__kind mono">Retrieval · Legal</p>
+            <h3 class="proj__name">Immigration Law RAG</h3>
+            <p class="proj__sum">Cited answers on US employment-based immigration law over 4,862 law clauses and 5,542 decision passages, with PII masking, hybrid search, reranking and citation verification.</p>
+            <p class="proj__stack mono">LangGraph · LangChain · Qdrant · FastAPI · React · Langfuse</p>
+            <p class="proj__links"><a href="https://github.com/mhd-Hammad/immigration-rag">Code<span class="sr-only"> for Immigration Law RAG</span></a><a class="is-live" href="https://immigration-rag.coaade.app/">Live demo</a></p>
+          </li>
+          <li class="proj proj--feature">
+            <p class="proj__kind mono">Agents · Banking</p>
+            <h3 class="proj__name">Bank Support Multi-Agent</h3>
+            <p class="proj__sum">Multi-agent support chat on Apache Fineract with 120 mock customers. Confirm-before-execute, least-privilege MCP logins, and guardrails that blocked 16 of 16 test attacks.</p>
+            <p class="proj__stack mono">LangGraph · FastAPI · React · PostgreSQL · Fineract · MCP · Langfuse</p>
+            <p class="proj__links"><a href="https://github.com/mhd-Hammad/bank-multiagent">Code<span class="sr-only"> for Bank Support Multi-Agent</span></a></p>
+          </li>
+          <li class="proj">
+            <p class="proj__kind mono">Retrieval · MCP</p>
+            <h3 class="proj__name">MCP Knowledge Base</h3>
+            <p class="proj__sum">MCP server published on PyPI as sqlite-kb-mcp: a persistent, searchable knowledge base with 6 tools, 2 resources and 2 prompts.</p>
+            <p class="proj__stack mono">Python · MCP · SQLite · pytest</p>
+            <p class="proj__links"><a href="https://github.com/mhd-Hammad/mcp-knowledge-base">Code<span class="sr-only"> for MCP Knowledge Base</span></a><a class="is-live" href="https://pypi.org/project/sqlite-kb-mcp/">PyPI</a></p>
+          </li>
+          <li class="proj">
+            <p class="proj__kind mono">Retrieval · Research</p>
+            <h3 class="proj__name">rag-from-scratch</h3>
+            <p class="proj__sum">A RAG pipeline without frameworks that compares chunking strategies and semantic, BM25 and hybrid search. Section-aware chunks with hybrid search reached a 93.3% hit rate.</p>
+            <p class="proj__stack mono">Python · BM25 · RRF · all-MiniLM-L6-v2 · Groq</p>
+            <p class="proj__links"><a href="https://github.com/mhd-Hammad/rag-from-scratch">Code<span class="sr-only"> for rag-from-scratch</span></a></p>
+          </li>
+          <li class="proj">
+            <p class="proj__kind mono">Computer vision</p>
+            <h3 class="proj__name">Engade</h3>
+            <p class="proj__sum">A real-time classroom engagement monitor. Face landmarks become an engagement score from head pose, blinks and mouth movement. Runs locally and stores no video.</p>
+            <p class="proj__links"><a href="https://github.com/mhd-Hammad/Engade">Code<span class="sr-only"> for Engade</span></a></p>
+          </li>
+          <li class="proj">
+            <p class="proj__kind mono">Backend</p>
+            <h3 class="proj__name">Shipment Management API</h3>
+            <p class="proj__sum">A shipment tracking app for sellers: JWT login with argon2, per-seller access, and a status history for every shipment.</p>
+            <p class="proj__stack mono">FastAPI</p>
+            <p class="proj__links"><a href="https://github.com/mhd-Hammad/shipment-management-fastapi">Code<span class="sr-only"> for Shipment Management API</span></a></p>
+          </li>
+          <li class="proj">
+            <p class="proj__kind mono">Audio · Deep learning</p>
+            <h3 class="proj__name">VoxShield</h3>
+            <p class="proj__sum">Detecting AI-cloned voice notes with ResNet18, Grad-CAM and attention pooling. University project.</p>
+            <p class="proj__links"><a href="https://github.com/mhd-Hammad/VoxShield">Code<span class="sr-only"> for VoxShield</span></a></p>
+          </li>
+        </ul>
+
+        <h3 class="also__title mono">Also built</h3>
+        <ul class="also" role="list">
+          <li>
+            <span class="also__name">REVV</span>
+            <span class="also__sum">An immersive website showcasing seven hypercars with interactive 3D models and scroll-based animation.</span>
+            <span class="also__links"><a href="https://revv-mu.vercel.app">Live<span class="sr-only"> REVV site</span></a><a href="https://github.com/mhd-Hammad/REVV">Code<span class="sr-only"> for REVV</span></a></span>
+          </li>
+          <li>
+            <span class="also__name">HeartwoodDefense</span>
+            <span class="also__sum">A 3D Unity 6 tower defense game for Android: place archers, mages and catapults to stop marching skeletons.</span>
+            <span class="also__links"><a href="https://github.com/mhd-Hammad/HeartwoodDefense">Code<span class="sr-only"> for HeartwoodDefense</span></a></span>
+          </li>
+        </ul>
+      </section>
+
+      <section class="section" id="research" aria-labelledby="research-title">
+        <header class="section__head">
+          <p class="label mono">Index · Research</p>
+          <h2 class="display section__title" id="research-title">Small experiments, measured</h2>
+          <p class="section__lede">Numbers from each repository's README. Small test sets, stated limits.</p>
+        </header>
+        <div class="studies">
+          <article class="study">
+            <p class="study__num mono">R1</p>
+            <h3 class="study__title">What actually improves retrieval in a small RAG pipeline?</h3>
+            <p class="study__result"><b class="display">93.3%</b><span>hit rate with section-aware chunks and hybrid search, up from 80.0% with semantic search alone.</span></p>
+            <ul class="study__findings">
+              <li>Chunking mattered more than anything else: mixed-topic chunks dilute embeddings.</li>
+              <li>Semantic search missed exact terms like acronyms and headings; BM25 caught them.</li>
+              <li>Retrieval quality is the ceiling: with wrong chunks the LLM either refuses or invents links.</li>
+            </ul>
+            <a class="study__link" href="https://github.com/mhd-Hammad/rag-from-scratch">rag-from-scratch</a>
+          </article>
+          <article class="study">
+            <p class="study__num mono">R2</p>
+            <h3 class="study__title">How well do layered guardrails stop prompt injection?</h3>
+            <p class="study__result"><b class="display">16 / 16</b><span>test attacks blocked with Lakera Guard after the local rules, which alone stopped 8. No normal message was blocked.</span></p>
+            <ul class="study__findings">
+              <li>Local rules alone stopped half the attacks; the second layer closed the gap.</li>
+              <li>Agent answers passed 20 of 20 questions checked by code against real bank values.</li>
+              <li>Limit: the attack set is small and well known, so it says nothing about new attacks.</li>
+            </ul>
+            <a class="study__link" href="https://github.com/mhd-Hammad/bank-multiagent">bank-multiagent</a>
+          </article>
+          <article class="study">
+            <p class="study__num mono">R3</p>
+            <h3 class="study__title">What does an MCP server boundary cost an agent?</h3>
+            <p class="study__result"><b class="display">+150 ms</b><span>per tool call through MCP (371 ms vs 218 ms in-process, 30 calls, one run).</span></p>
+            <ul class="study__findings">
+              <li>That is the price of separate servers with their own logins.</li>
+              <li>A balance question took 4 model calls, about 4,600 input and 175 output tokens: roughly half a cent.</li>
+            </ul>
+            <a class="study__link" href="https://github.com/mhd-Hammad/bank-multiagent">bank-multiagent</a>
+          </article>
+        </div>
+      </section>
+
+      <section class="section section--split" id="skills" aria-labelledby="skills-title">
+        <header class="section__head">
+          <p class="label mono">Index · Tools</p>
+          <h2 class="display section__title" id="skills-title">Skills</h2>
+        </header>
+        <dl class="rows">
+          <div><dt>Languages</dt><dd>Python, JavaScript</dd></div>
+          <div><dt>AI / ML</dt><dd>PyTorch, TensorFlow, Keras, Scikit-Learn, OpenCV, MediaPipe</dd></div>
+          <div><dt>LLM apps &amp; agents</dt><dd>LangChain, LangGraph, Pydantic AI, MCP, RAG</dd></div>
+          <div><dt>Databases</dt><dd>PostgreSQL, SQLite, Qdrant, Pinecone</dd></div>
+          <div><dt>Tracing &amp; guardrails</dt><dd>Langfuse, Opik, Lakera Guard</dd></div>
+          <div><dt>Backend &amp; frontend</dt><dd>FastAPI, REST APIs, Streamlit, React</dd></div>
+          <div><dt>DevOps &amp; tools</dt><dd>Docker, Git, GitHub</dd></div>
+        </dl>
+      </section>
+
+      <section class="section section--split" id="education" aria-labelledby="education-title">
+        <header class="section__head">
+          <p class="label mono">Index · Study</p>
+          <h2 class="display section__title" id="education-title">Education</h2>
+        </header>
+        <div class="edu">
+          <p class="edu__years mono">2024 – 2028</p>
+          <h3 class="edu__degree">Bachelor of Science in Artificial Intelligence</h3>
+          <p class="edu__school">COMSATS University Islamabad, Lahore Campus</p>
+          <p class="edu__course">Programming for Artificial Intelligence · Machine Learning · Deep Learning · Knowledge Representation and Reasoning · Data Structures &amp; Algorithms · Database Systems · Computer Networks · Object-Oriented Programming</p>
+        </div>
+      </section>
+
+      <section class="section section--split" id="certifications" aria-labelledby="certs-title">
+        <header class="section__head">
+          <p class="label mono">Index · Verified</p>
+          <h2 class="display section__title" id="certs-title">Certifications</h2>
+        </header>
+        <ul class="certs" role="list">
+          <li><a href="https://www.coursera.org/account/accomplishments/verify/E1SU13UI4VD6"><span class="certs__name">Retrieval Augmented Generation (RAG)</span><span class="certs__by">DeepLearning.AI</span><span class="certs__go mono">Verify</span></a></li>
+          <li><a href="https://www.coursera.org/account/accomplishments/verify/YA8FQLRJ5UXO"><span class="certs__name">AI Agents and Agentic AI Architecture in Python</span><span class="certs__by">Vanderbilt University</span><span class="certs__go mono">Verify</span></a></li>
+          <li><a href="https://www.credly.com/badges/334ccd7f-c0f7-4a50-8f89-0ec7cc497230"><span class="certs__name">Build and Deploy Machine Learning Solutions on Vertex AI</span><span class="certs__by">Google Cloud</span><span class="certs__go mono">Verify</span></a></li>
+          <li><span class="certs__static"><span class="certs__name">Aspire Leaders Program</span><span class="certs__by">Aspire Institute (founded at Harvard Business School)</span></span></li>
+        </ul>
+      </section>
+
+      <section class="section contact" id="contact" aria-labelledby="contact-title">
+        <p class="label mono">Contact</p>
+        <h2 class="display contact__title" id="contact-title">Have an AI system in mind?</h2>
+        <p class="contact__lede">I'm in Lahore, Pakistan, and open to AI engineering work: agents, RAG and the parts that make them trustworthy.</p>
+        <p class="contact__email"><a href="mailto:hamaadhaneef533@gmail.com">hamaadhaneef533@gmail.com</a></p>
+        <ul class="contact__links" role="list">
+          <li><a href="https://www.linkedin.com/in/muhammad-hammad-592337259/">LinkedIn</a></li>
+          <li><a href="https://github.com/mhd-Hammad">GitHub</a></li>
+          <li><a href="cv.pdf" download="Muhammad_Hammad_CV.pdf">Download CV</a></li>
+          <li><a href="cv.pdf" target="_blank" rel="noopener">Open CV<span class="sr-only"> in a new tab</span></a></li>
+        </ul>
+      </section>
+
+      <footer class="footer">
+        <p>© <span data-year>2026</span> Muhammad Hammad</p>
+        <p class="mono">Plain HTML, CSS and Three.js · <a href="#top">Back to top</a></p>
+      </footer>
+    </div>
+  </main>
 </body>
 </html>
