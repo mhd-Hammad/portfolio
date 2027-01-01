@@ -78,7 +78,7 @@ Muhammad Hammad (GitHub `mhd-Hammad`, AI/ML engineer, BS AI student at COMSATS L
 
 ## 5. Robot
 
-### Shipped: v1 (`assets/robot.glb`, 2.8 MB)
+### Previous: v1 (scripts in `tools/robot/v1/`)
 - 1.73 m tall, Y-up, feet at the origin, faces +Z. 58k triangles, no textures.
 - **Materials:** `shell` (pearl white with clearcoat), graphite joints, `visor_glass` (black), `visor` (emissive light line), `accent` (orange emissive strip on the neck).
 - **Bones (50):**
@@ -90,21 +90,22 @@ Muhammad Hammad (GitHub `mhd-Hammad`, AI/ML engineer, BS AI student at COMSATS L
 - Renders are in `docs/screenshots/robot-v1-contact-sheet.jpg`.
 - **Honest assessment:** it's clean and the poses look natural, but it isn't Optimus-level. The head is a round "fishbowl" that is too large, the limbs are plain tubes, the shoulder caps look like balls, and the fingers look thin and claw-like.
 
-### In progress: v2 (stopped part-way, NOT verified)
-- `tools/robot/*.py` holds the **v2 state** of the scripts. `tools/robot/v1/` holds the v1 scripts.
-- `tools/robot/wip/robot-v2-wip.glb` is the last v2 export (2.65 MB, constant animation channels stripped by `postglb.py`). It is **not** in the site yet.
-- **Done in v2** (see `docs/screenshots/robot-v2-wip-*.jpg`):
-  - Smaller, narrower head with a black face that wraps around the front.
+### Shipped: v2 (`assets/robot.glb`, 2.60 MB, 57,314 tris)
+- Same bones, clip names, lengths and material names as v1. Height 1.728 m.
+- **Changes:**
+  - Smaller head with a black face that wraps around the front.
   - Armoured shoulder caps.
-  - `postglb.py` strips unused animation channels.
-- **Still to do in v2:**
-  1. Sculpt the thighs, calves, upper arms and forearms into muscle-like tapered shapes, keeping the panel seams. The limbs are still tubes.
-  2. Slimmer, more refined hands with a natural relaxed curl.
-  3. A more sculpted chest plate, and a more streamlined pelvis.
-  4. Fix clipping: the forearm passes into the elbow in `think`, and the thigh tops pass under the pelvis shell.
-  5. Make `visor_glass` deep black. It currently picks up a brownish reflection from the floor.
-  6. Keep the bone names, clip names and lengths, material names, scale and facing direction. Stay under 60k triangles and under 4 MB.
-  7. Run `verify.py`, render, then copy the result to `assets/robot.glb`. Test in the site; the beats depend on the clip names only.
+  - Muscle-shaped thigh, calf, upper-arm and forearm shells.
+  - Slimmer hands with a relaxed curl.
+  - Sculpted chest and a narrower pelvis.
+  - Deep black `visor_glass`.
+  - `postglb.py` strips channels that never change.
+  - `clipcheck.py` is a new numeric clipping check.
+- **Known defects (fix next):**
+  1. **Jagged grey patches on both lower shins just above the ankles**, visible in the three-quarter render. It is likely the calf shell intersecting the ankle or a shading glitch.
+  2. The numeric check still flags overlaps: thigh into pelvis, 16.5 mm (turn_to_camera frame 28); bicep and forearm, 6.8 mm (wave frame 18); chest and bicep, about 5 mm (think frame 90). None of these showed up in renders.
+  3. The helmet is still quite round from the side, and the muscle shapes are subtle from a distance.
+  4. reach, type and talk_gesture were checked only numerically, not in renders.
 
 ### Rebuilding the robot
 ```bash
@@ -147,10 +148,16 @@ cd tools/robot
 
 ## 7. Remaining work, in priority order
 
-1. **Finish robot v2** (section 5), drop it into `assets/robot.glb`, re-screenshot all chapters, and push to the `redesign-one-question` branch (PR #1 updates automatically).
+1. **Fix the robot v2 defects** (section 5), then re-screenshot all chapters and push to `redesign-one-question` (PR #1 updates automatically).
 2. **Profile README:** get push access to `mhd-Hammad/mhd-Hammad` from the user and apply `docs/profile-readme/` (section 3). After merging, check on GitHub that the SVG animation plays and the icons render.
 3. **Performance check** on a real GPU and phone. If needed, merge the glow tubes in the Retrieve and Act scenes, cut instance counts, or add an FPS-based quality drop.
-4. **Polish items** noted by the agents:
+4. **Polish items.** These were done in round 3: scene 8 robot larger on phones, scene 2 robot reaching into the cloud, scene 3 feet off the shelf, scenes 5 and 6 less busy with bigger labels, and an FPS-based quality drop (`QUALITY_DROP` in `js/config.js`). Still open:
+  - Some text is under 11px at 1440px: the chapter 5 document body, the door number plates, the console screen, and the chapter 6 chat bubble body.
+  - At progress 0.6 in chapter 6, the reply bubble passes behind the robot.
+  - On phones, the robot in chapters 2 and 3 is small (about 90px).
+  - Scene 7's timings are labelled illustrative only in "Under the hood", not on screen.
+
+  Original list, kept for reference:
   - On phones, the robot in the Answer chapter is small.
   - In Understand, the robot stands apart from the point cloud.
   - In Retrieve, the robot's feet overlap the left shelf.

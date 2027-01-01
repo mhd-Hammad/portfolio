@@ -131,8 +131,9 @@ export function freeRect(w, h, layout = 'card') {
  * pan: shifts the shot right (+) or left (-), as a fraction of the free area's half-width.
  * mZoom / mPan: zoom and pan on phones (<=760px wide); mPan shifts the shot right (+) or left (-), as a
  *   fraction of the free area's half-width.
+ * mPanY: phones only, moves the picture up (+) or down (-), as a fraction of the free area's half-height.
  */
-export function frameCamera(camera, w, h, { fov = 34, minAspect = 1.5, zoom = 1, layout = 'card', pan = 0, mZoom = 0.92, mPan = 0 } = {}) {
+export function frameCamera(camera, w, h, { fov = 34, minAspect = 1.5, zoom = 1, layout = 'card', pan = 0, mZoom = 0.92, mPan = 0, mPanY = 0 } = {}) {
   const r = freeRect(w, h, layout);
   const phone = w <= 760;
   if (phone) zoom = mZoom;
@@ -151,7 +152,7 @@ export function frameCamera(camera, w, h, { fov = 34, minAspect = 1.5, zoom = 1,
   const cx = (r.x0 + r.x1) / w - 1;
   const cy = 1 - (r.y0 + r.y1) / h;
   e[0] *= sx; e[8] = e[8] * sx - cx - (phone ? mPan : pan) * sx;
-  e[5] *= sy; e[9] = e[9] * sy - cy;
+  e[5] *= sy; e[9] = e[9] * sy - cy - (phone ? mPanY : 0) * sy;
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
   camera.userData.free = { ...r, w, h };
   return r;

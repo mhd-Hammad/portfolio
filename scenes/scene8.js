@@ -37,7 +37,10 @@ const CARD = { x: -0.75, y: 2.12, z: 0, w: 4.5, h: 2.95, ppu: 200 };
 // then turns to the visitor (the only time) and waves
 const BEATS = beats([0, 'idle', { think: true }], [0.34, 'present'], [0.62, 'point'], [0.8, 'turn_to_camera'], [0.9, 'wave']);
 const EVENTS = [0.8];
-const FRAME = { fov: 34, layout: 'answer', zoom: 1.2, pan: -0.12, mZoom: 0.85, mPan: -0.15 };
+const FRAME = { fov: 34, layout: 'answer', zoom: 1.2, pan: -0.12, mZoom: 1.3, mPan: -0.2, mPanY: 0.3 };
+// where the robot stands; on phones it steps toward the camera so it reads at a small size
+const ROBOT_POS = [2.0, 0, 1.1];
+const ROBOT_POS_PHONE = [0.9, 0, 4.0];
 
 export function createScene({ renderer, canvas, character }) {
   void renderer; void canvas;
@@ -196,7 +199,7 @@ export function createScene({ renderer, canvas, character }) {
 
   // ---------------- character ----------------
   const rig = createRobot(character, { name: 'scene8', beats: BEATS, events: EVENTS });
-  rig.root.position.set(2.0, 0, 1.1);
+  rig.root.position.set(...ROBOT_POS);
   scene.add(rig.root);
   const hasTurnClip = rig.clips.some((c) => /turn.?to.?camera/i.test(c));
   const tmpT = new THREE.Vector3();
@@ -284,7 +287,10 @@ export function createScene({ renderer, canvas, character }) {
     idleSway(camera, time, 0.025);
   }
 
-  function resize(w, h) { frameCamera(camera, w, h, FRAME); }
+  function resize(w, h) {
+    rig.root.position.set(...(w <= 760 ? ROBOT_POS_PHONE : ROBOT_POS));
+    frameCamera(camera, w, h, FRAME);
+  }
   function dispose() {
     rig.dispose();
     disposeObject(scene);

@@ -23,7 +23,10 @@ export const meta = {
 
 const GATE_X = -0.85;
 const MSG_Y = 1.78, REPLY_Y = 1.0, ROW_Z = 0.35;
-const PPU = 260;
+const PPU = 180; // canvas px per world unit for the chat bubbles (lower = bigger text)
+// Labels are drawn bigger than the kit default so the smallest reads at ~11px or more on a 1440px screen.
+const LABEL_K = 1.6;
+const label = (text, o = {}) => chip(text, { ...o, size: (o.size || 13) * LABEL_K, height: (o.height || 0.16) * 1.3 });
 // robot runs the mask_pii filter from a small console in front of the gate: types while the message is
 // masked, thinks while the model reads, types again while the reply is restored, presents Engade
 const BEATS = beats([0, 'idle'], [0.06, 'type'], [0.4, 'think'], [0.54, 'type'], [0.74, 'present']);
@@ -81,7 +84,7 @@ export function createScene({ renderer, canvas, character }) {
     const pxH = y + 34;
     const h = pxH / PPU;
     const face = textPlane(w, h, (ctx, W, H) => {
-      ctx.fillStyle = PALETTE.muted; ctx.font = font('mono', 10.5, 500);
+      ctx.fillStyle = PALETTE.muted; ctx.font = font('mono', 12, 600);
       ctx.fillText(header, padX, 30);
       ctx.fillStyle = PALETTE.line; ctx.fillRect(padX, 42, W - padX * 2, 1);
       ctx.fillStyle = PALETTE.ink; ctx.font = bodyFont; ctx.textBaseline = 'middle';
@@ -100,7 +103,7 @@ export function createScene({ renderer, canvas, character }) {
     g.add(avatar);
     // flip tiles
     const tiles = items.filter((i) => i.pii).map((it) => {
-      const tw = it.w / PPU, th = 0.105;
+      const tw = it.w / PPU, th = 27 / PPU;
       const t = new THREE.Group();
       const front = textPlane(tw, th, (ctx, W, H) => {
         rrect(ctx, 0, 0, W, H, 6); ctx.fillStyle = '#FFE1D4'; ctx.fill();
@@ -124,8 +127,8 @@ export function createScene({ renderer, canvas, character }) {
     return { g, card, tiles, w, h, face };
   }
 
-  const msg = buildBubble(MESSAGE, { header: 'CUSTOMER · CHAT MESSAGE · MOCK DATA', who: 'S' });
-  const reply = buildBubble(REPLY, { header: 'ASSISTANT · REPLY', who: 'A', w: 2.6 });
+  const msg = buildBubble(MESSAGE, { header: 'CUSTOMER · CHAT MESSAGE · MOCK DATA', who: 'S', w: 2.9 });
+  const reply = buildBubble(REPLY, { header: 'ASSISTANT · REPLY', who: 'A', w: 2.9 });
 
   // ---------------- the gate ----------------
   const gate = new THREE.Group();
@@ -156,11 +159,11 @@ export function createScene({ renderer, canvas, character }) {
   const curtain = new THREE.Mesh(new THREE.PlaneGeometry(GW - 0.07, GH - 0.06), new THREE.MeshBasicMaterial({ map: curtainTex.tex, transparent: true, side: THREE.DoubleSide, depthWrite: false, toneMapped: false }));
   curtain.position.y = GH / 2;
   gate.add(curtain);
-  const gateTag = chip('mask_pii', { size: 13, height: 0.16, dot: PALETTE.accent, weight: 700 });
-  gateTag.position.set(0, GH + 0.22, 0); gateTag.rotation.y = -Math.PI / 2 + 0.55;
+  const gateTag = label('mask_pii', { size: 13, height: 0.16, dot: PALETTE.accent, weight: 700 });
+  gateTag.position.set(0, GH + 0.26, 0); gateTag.rotation.y = -Math.PI / 2 + 0.55;
   gate.add(gateTag);
-  const gateSub = chip('names · account numbers · passports → tags', { size: 11, height: 0.13, kind: 'text', bg: null, border: null, fg: PALETTE.muted });
-  gateSub.position.set(0, GH + 0.42, 0.0); gateSub.rotation.y = -Math.PI / 2 + 0.55;
+  const gateSub = label('names · account numbers · passports → tags', { size: 11, height: 0.13, kind: 'text', bg: null, border: null, fg: PALETTE.ink });
+  gateSub.position.set(0, GH + 0.52, 0.0); gateSub.rotation.y = -Math.PI / 2 + 0.55;
   gate.add(gateSub);
 
   // ---------------- the model's side ----------------
@@ -172,15 +175,12 @@ export function createScene({ renderer, canvas, character }) {
   const zoneLine = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([
     new THREE.Vector3(zx0, 0.006, zz0), new THREE.Vector3(zx1, 0.006, zz0), new THREE.Vector3(zx1, 0.006, zz1), new THREE.Vector3(zx0, 0.006, zz1),
   ]), lineMat(PALETTE.accent2, 0.6));
-  const zoneTag = chip('THE MODEL’S SIDE · ONLY MASKED TEXT CROSSES', { size: 11, height: 0.14, fg: PALETTE.accent2 });
-  zoneTag.rotation.x = -Math.PI / 2;
-  zoneTag.position.set(zx1 - zoneTag.userData.worldW / 2 - 0.1, 0.01, zz1 - 0.16);
-  zone.add(zoneFill, zoneLine, zoneTag);
-  const model = modelCore({ label: 'MODEL · LLM' });
+  zone.add(zoneFill, zoneLine);
+  const model = modelCore({ label: 'MODEL · LLM', labelScale: 2 });
   model.position.set(3.0, 0, -0.55);
   scene.add(model);
-  const seesTag = chip('model sees: [NAME] [ACCOUNT] [PASSPORT]', { size: 11, height: 0.14, fg: PALETTE.surface, bg: PALETTE.accent2, border: null, weight: 500 });
-  seesTag.position.set(3.0, 2.2, -0.55);
+  const seesTag = label('model sees only: [NAME] [ACCOUNT] [PASSPORT]', { size: 13, height: 0.16, fg: PALETTE.surface, bg: PALETTE.accent2, border: null, weight: 500 });
+  seesTag.position.set(3.0, 2.4, -0.55);
   scene.add(seesTag);
   const modelGlow = glowSprite(PALETTE.accent2, 1.6, 0);
   modelGlow.position.set(3.0, 1.2, -0.45);
@@ -191,9 +191,9 @@ export function createScene({ renderer, canvas, character }) {
     { tag: '[NAME]', v: 'Sara Malik' }, { tag: '[ACCOUNT]', v: '0142 7781 3390' }, { tag: '[PASSPORT]', v: 'AB1234567' },
   ];
   const ledger = new THREE.Group();
-  ledger.position.set(-1.95, 0.52, 1.55);
+  ledger.position.set(-1.85, 0.62, 1.55);
   ledger.rotation.set(-0.12, 0.3, 0);
-  ledger.scale.setScalar(0.85);
+  ledger.scale.setScalar(1.02);
   const ledgerStand = new THREE.Mesh(roundedBox(0.9, 0.05, 0.4, 0.02), paperMat(PALETTE.shade));
   ledgerStand.position.set(-1.95, 0.025, 1.5); ledgerStand.castShadow = ledgerStand.receiveShadow = true;
   const ledgerPost = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.12, 8), inkMat());
@@ -203,7 +203,7 @@ export function createScene({ renderer, canvas, character }) {
   const ledgerState = { rows: -1, hot: -1 };
   const ledgerFace = textPlane(1.6, 0.86, () => {}, { ppu: 260, lit: true });
   const drawLedger = (rows, hot) => ledgerFace.userData.ct.redraw((ctx, w, h) => {
-    ctx.fillStyle = PALETTE.muted; ctx.font = font('mono', 10, 700);
+    ctx.fillStyle = PALETTE.muted; ctx.font = font('mono', 11, 700);
     ctx.fillText('PII MAP · KEPT SERVER-SIDE · NEVER SENT', 18, 26);
     // lock glyph
     ctx.strokeStyle = PALETTE.accent2; ctx.lineWidth = 2.2;
@@ -263,11 +263,11 @@ export function createScene({ renderer, canvas, character }) {
   const camPath = cameraPath([
     { p: 0.0, pos: [-4.4, 2.7, 7.6], look: [-1.9, 1.15, 0.0] },
     { p: 0.2, pos: [-3.4, 2.8, 8.2], look: [-1.0, 1.15, 0.0] },
-    { p: 0.42, pos: [-1.6, 3.0, 9.0], look: [0.3, 1.1, 0.0] },
-    { p: 0.6, pos: [-1.8, 3.0, 9.0], look: [0.0, 1.1, 0.0] },
-    { p: 0.72, pos: [-2.4, 2.9, 8.6], look: [-0.8, 1.1, 0.0] },
-    { p: 0.84, pos: [6.6, 2.5, 7.2], look: [7.6, 1.1, 0.0] },
-    { p: 1.0, pos: [7.2, 2.4, 7.0], look: [8.1, 1.05, 0.0] },
+    { p: 0.42, pos: [-0.4, 2.9, 7.9], look: [0.9, 1.2, 0.0] },
+    { p: 0.6, pos: [-0.8, 2.9, 7.9], look: [0.5, 1.2, 0.0] },
+    { p: 0.72, pos: [-2.2, 2.8, 7.9], look: [-0.9, 1.15, 0.0] },
+    { p: 0.84, pos: [7.5, 2.4, 6.7], look: [7.8, 1.1, 0.0] },
+    { p: 1.0, pos: [7.9, 2.3, 6.4], look: [8.0, 1.05, 0.0] },
   ]);
 
   // ======================================================================
@@ -293,8 +293,8 @@ export function createScene({ renderer, canvas, character }) {
     cam.add(camBody, lens, glassL, led, stand, base);
     cam.position.set(X0 - 0.35, 1.14, 0);
     g.add(cam);
-    const camTag = chip('CLASSROOM CAMERA', { size: 10.5, height: 0.13 });
-    camTag.position.set(X0 - 0.35, 1.5, 0);
+    const camTag = label('CLASSROOM CAMERA', { size: 10.5, height: 0.13 });
+    camTag.position.set(X0 - 0.35, 1.55, 0);
     g.add(camTag);
 
     // analyser ring on a laptop
@@ -326,10 +326,10 @@ export function createScene({ renderer, canvas, character }) {
     const ringInner = new THREE.Mesh(new THREE.CircleGeometry(0.48, 64), new THREE.MeshBasicMaterial({ color: PALETTE.accent2, transparent: true, opacity: 0.06, side: THREE.DoubleSide, depthWrite: false }));
     ringInner.rotation.y = Math.PI / 2; ringInner.position.copy(ring.position);
     g.add(ringInner);
-    const engTag = chip('ENGADE · RUNS ON THIS LAPTOP', { size: 11.5, height: 0.15, dot: PALETTE.accent2, weight: 700 });
-    engTag.position.set(RING_X, 1.98, 0);
-    const engSub = chip('face landmarks → engagement score', { size: 11, height: 0.13, kind: 'text', bg: null, border: null, fg: PALETTE.muted });
-    engSub.position.set(RING_X, 1.82, 0);
+    const engTag = label('ENGADE · RUNS ON THIS LAPTOP', { size: 11.5, height: 0.15, dot: PALETTE.accent2, weight: 700 });
+    engTag.position.set(RING_X, 2.16, 0);
+    const engSub = label('face landmarks → engagement score', { size: 11, height: 0.13, kind: 'text', bg: null, border: null, fg: PALETTE.ink });
+    engSub.position.set(RING_X, 1.93, 0);
     g.add(engTag, engSub);
 
     // frames
@@ -370,7 +370,7 @@ export function createScene({ renderer, canvas, character }) {
       g.add(m);
       frames.push(m);
     }
-    const scoreTag = chip('engagement 0.82', { size: 11, height: 0.13, fg: PALETTE.surface, bg: PALETTE.accent2, border: null, weight: 700 });
+    const scoreTag = label('engagement 0.82 · illustrative', { size: 11, height: 0.13, fg: PALETTE.surface, bg: PALETTE.accent2, border: null, weight: 700 });
     g.add(scoreTag);
 
     // storage: stays empty
@@ -382,21 +382,21 @@ export function createScene({ renderer, canvas, character }) {
     store.add(bin, hole);
     store.position.set(X1 + 0.65, 0, 0.55);
     g.add(store);
-    const counter = textPlane(1.0, 0.34, () => {}, { ppu: 260 });
+    const counter = textPlane(1.0, 0.42, () => {}, { ppu: 190 });
     counter.position.set(0, 0.25, 0.356);
     store.add(counter);
     let lastCount = -1;
     const drawCounter = (n) => counter.userData.ct.redraw((ctx, w, h) => {
-      ctx.fillStyle = PALETTE.muted; ctx.font = font('mono', 9.5, 700); ctx.textAlign = 'center';
-      ctx.fillText('VIDEO STORED', w / 2, 24);
-      ctx.fillStyle = PALETTE.accent2; ctx.font = font('display', 40); ctx.fillText('0', w / 2 - 34, 68);
-      ctx.fillStyle = PALETTE.ink; ctx.font = font('text', 12, 500); ctx.textAlign = 'left'; ctx.fillText('frames', w / 2 - 14, 64);
-      ctx.fillStyle = PALETTE.muted; ctx.font = font('mono', 9, 500); ctx.textAlign = 'center';
+      ctx.fillStyle = PALETTE.muted; ctx.font = font('mono', 11, 700); ctx.textAlign = 'center';
+      ctx.fillText('VIDEO STORED', w / 2, 20);
+      ctx.fillStyle = PALETTE.accent2; ctx.font = font('display', 36); ctx.fillText('0', w / 2 - 30, 56);
+      ctx.fillStyle = PALETTE.ink; ctx.font = font('text', 13, 500); ctx.textAlign = 'left'; ctx.fillText('frames', w / 2 - 12, 52);
+      ctx.fillStyle = PALETTE.muted; ctx.font = font('mono', 11, 500); ctx.textAlign = 'center';
       ctx.fillText(n.toLocaleString('en-US') + ' analysed', w / 2, h - 6);
     });
     drawCounter(0);
-    const keptTag = chip('kept: one score per second', { size: 10.5, height: 0.13, kind: 'text', bg: null, border: null, fg: PALETTE.muted });
-    keptTag.position.set(X1 + 0.65, 0.68, 0.55);
+    const keptTag = label('kept: one score per second', { size: 10.5, height: 0.13, kind: 'text', bg: null, border: null, fg: PALETTE.ink });
+    keptTag.position.set(X1 + 0.65, 0.74, 0.55);
     g.add(keptTag);
 
     return { g, frames, faces, ring, ringInner, scoreTag, store, drawCounter, get last() { return lastCount; }, set last(v) { lastCount = v; }, X0, RING_X, X1, engTag, engSub, camTag, led };
@@ -460,7 +460,7 @@ export function createScene({ renderer, canvas, character }) {
       t.g.position.z = 0.035 + Math.sin(Math.PI * f) * 0.12;
       if (f > 0.5) flipped++;
     });
-    const msgFade = 1 - 0.55 * dimMsg;
+    const msgFade = 1 - 0.7 * dimMsg;
     setOpacity(msg.g, msgFade);
 
     // ---- model reads, answers
@@ -505,6 +505,7 @@ export function createScene({ renderer, canvas, character }) {
 
     // ---- Engade
     const e = eng;
+    e.g.visible = p > 0.7;
     const ep = range(p, 0.72, 1.0);
     const flow = ep * 2.2 + time * 0.06;
     let analysed = 0;
@@ -522,7 +523,8 @@ export function createScene({ renderer, canvas, character }) {
       if (pastRing > 0.5 && dis < 0.15) analysed = Math.max(analysed, 1);
     });
     const firstPast = e.frames.map((m) => m.position.x).filter((x) => x > e.RING_X + 0.1 && x < e.RING_X + 0.9).sort((a, b) => a - b)[0];
-    if (firstPast !== undefined) { e.scoreTag.position.set(firstPast, 1.62, 0.02); }
+    // z 0.65 keeps the tag in front of the analyser ring, which spans z ±0.5
+    if (firstPast !== undefined) { e.scoreTag.position.set(firstPast, 1.66, 0.65); }
     setOpacity(e.scoreTag, firstPast !== undefined ? seg(p, 0.76, 0.8) : 0);
     const count = Math.floor(flow * 7) + 1240;
     if (count !== e.last) { e.last = count; e.drawCounter(count); }

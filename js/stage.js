@@ -11,7 +11,7 @@
 import * as THREE from 'three';
 import { loadCharacter } from './character.js';
 import { loadFonts } from '../scenes/lib/base.js';
-import { CHAPTERS, FADE_SECONDS, KEEP_RADIUS, STILL_PROGRESS, CLEAR_COLOR } from './config.js';
+import { CHAPTERS, FADE_SECONDS, KEEP_RADIUS, STILL_PROGRESS, CLEAR_COLOR, QUALITY_DROP } from './config.js';
 
 const BLEND_VERT = /* glsl */ `
   varying vec2 vUv;
@@ -83,6 +83,10 @@ export class Stage {
     this.size = { w: 0, h: 0 };
     this.resize();
 
+    // Frame-rate watchdog (high tier only): if the average stays low, lower the pixel ratio.
+    // It only ever steps down, at most QUALITY_DROP.steps.length times, so it can't oscillate.
+    this.perf = { t: 0, frames: 0, last: 0, drops: 0 };
+
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.running = false; this.onContextLost?.(); });
   }
 
@@ -107,6 +111,7 @@ export class Stage {
   /** Called once per animation frame. */
   frame(dt, progress) {
     if (!this.running) return;
+    this._watchFps();
     this._advance(dt);
 
     const { fade } = this;
@@ -146,10 +151,10 @@ export class Stage {
     this.needsRender = false;
   }
 
-  resize() {
+  resize(force = false) {
     const w = window.innerWidth;
     const h = window.innerHeight;
-    if (w === this.size.w && h === this.size.h) return;
+    if (!force && w === this.size.w && h === this.size.h) return;
     this.size = { w, h };
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.maxDpr));
     this.renderer.setSize(w, h, false);
@@ -162,7 +167,7 @@ export class Stage {
   }
 
   pause() { this.running = false; }
-  resume() { this.running = true; this.needsRender = true; }
+  resume() { this.running = true; this.needsRender = true; this.perf.last = 0; }
 
   /** For debugging and tests. */
   info() {
@@ -173,10 +178,34 @@ export class Stage {
       alive: [...this.slots.entries()].map(([i, s]) => `${i}:${s.status}`),
       dpr: this.renderer.getPixelRatio(),
       quality: this.quality,
+      drops: this.perf.drops,
     };
   }
 
   /* ----------------------------------------------------------- private */
+
+  _watchFps() {
+    const perf = this.perf;
+    const steps = QUALITY_DROP.steps;
+    if (this.quality !== 'high' || this.reducedMotion || perf.drops >= steps.length) return;
+    const now = performance.now();
+    const busy = this.current >= 0 || this.fade;
+    // skip idle frames and long gaps (tab switches, scene builds) so they don't count as slow
+    if (!busy || !perf.last || now - perf.last > 1000) { perf.last = now; perf.t = 0; perf.frames = 0; return; }
+    perf.t += (now - perf.last) / 1000;
+    perf.last = now;
+    perf.frames++;
+    if (perf.t < QUALITY_DROP.window) return;
+    const fps = perf.frames / perf.t;
+    perf.t = 0; perf.frames = 0;
+    if (fps >= QUALITY_DROP.minFps) return;
+    const current = this.renderer.getPixelRatio();
+    // next step that actually lowers the ratio; if none is lower, stop watching
+    while (perf.drops < steps.length && steps[perf.drops] >= current) perf.drops++;
+    if (perf.drops >= steps.length) return;
+    this.maxDpr = steps[perf.drops++];
+    this.resize(true);
+  }
 
   _settle() {
     const i = this.target;

@@ -26,3 +26,7 @@ export const STILL_PROGRESS = 0.5;
 
 // Background colour of the canvas (Signal Paper --bg).
 export const CLEAR_COLOR = 0xf2ece1;
+
+// Lower the pixel ratio when the high tier can't keep up: if the average frame rate over `window`
+// seconds stays under `minFps`, the next step in `steps` is used. Only steps down, once per step.
+export const QUALITY_DROP = { minFps: 40, window: 3, steps: [1.25, 1] };

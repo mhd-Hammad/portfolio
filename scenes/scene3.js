@@ -115,11 +115,13 @@ export function createScene({ renderer, character }) {
     name: 'scene3',
     beats: beats([0, 'think'], [0.12, 'point'], [0.48, 'think'], [0.66, 'present']),
   });
-  robot.root.position.set(-2.55, 0, 1.0);
+  // well in front of the left shelf unit so his feet read on open floor, not on the shelf base
+  const ROBOT_AT = V(-2.2, 0, 2.0);
+  robot.root.position.copy(ROBOT_AT);
   robot.root.rotation.y = 0.45;
   scene.add(robot.root);
   const cs = contactShadow(0.7, 0.4);
-  cs.position.set(-2.55, 0.003, 1.0);
+  cs.position.set(ROBOT_AT.x, 0.003, ROBOT_AT.z);
   scene.add(cs);
   const qCard = paperCard({
     w: 1.7, h: 0.44, depth: 0.02, radius: 0.05, castShadow: false, pxPerUnit: 560,
@@ -185,7 +187,7 @@ export function createScene({ renderer, character }) {
   });
   const colX = 0.05, colZ = 1.45, colTop = 2.6, step = 0.3;
   const slotPos = (k) => V(colX, colTop - k * step, colZ);
-  const columnLab = textLabel('RANKED BY RELEVANCE', { kind: 'mono', weight: 500, height: 0.055, fill: palette.muted, letterSpacing: 0.04 });
+  const columnLab = textLabel('RANKED BY RELEVANCE · ILLUSTRATIVE SCORES', { kind: 'mono', weight: 500, height: 0.055, fill: palette.muted, letterSpacing: 0.04 });
   columnLab.position.set(colX, colTop + 0.24, colZ);
   scene.add(columnLab);
 

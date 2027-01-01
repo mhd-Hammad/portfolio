@@ -30,6 +30,9 @@ const HIDDEN_Y_PX = 352;
 const BEATS = beats([0, 'idle', { think: true }], [0.2, 'point'], [0.42, 'present'], [0.6, 'walk', { look: false }], [0.68, 'talk_gesture'], [0.8, 'type']);
 const EVENTS = [0.5]; // attack blocked
 const FRAME = { fov: 34, zoom: 1.15 };
+// Labels are drawn bigger than the kit default so the smallest reads at ~11px or more on a 1440px screen.
+const LABEL_K = 1.6;
+const label = (text, o = {}) => chip(text, { ...o, size: (o.size || 13) * LABEL_K, height: (o.height || 0.16) * 1.3 });
 
 export function createScene({ renderer, canvas, character }) {
   void renderer; void canvas;
@@ -87,11 +90,11 @@ export function createScene({ renderer, canvas, character }) {
   const scanWash = new THREE.Mesh(new THREE.PlaneGeometry(DOC.w - 0.12, 0.22), new THREE.MeshBasicMaterial({ color: PALETTE.accent, transparent: true, opacity: 0.07, toneMapped: false, depthWrite: false }));
   scanWash.position.z = 0.018;
   doc.add(scan, scanWash);
-  const hiddenTag = chip('HIDDEN TEXT · WHITE ON WHITE', { fg: PALETTE.surface, bg: PALETTE.threat, border: null, size: 11, height: 0.12, weight: 700 });
-  hiddenTag.position.set(-DOC.w / 2 + 0.1 + hiddenTag.userData.worldW / 2, DOC.h / 2 - HIDDEN_Y_PX / DOC.ppu + 0.14, 0.03);
+  const hiddenTag = label('HIDDEN TEXT · WHITE ON WHITE', { fg: PALETTE.surface, bg: PALETTE.threat, border: null, size: 11, height: 0.12, weight: 700 });
+  hiddenTag.position.set(-DOC.w / 2 + 0.1 + hiddenTag.userData.worldW / 2, DOC.h / 2 - HIDDEN_Y_PX / DOC.ppu + 0.16, 0.03);
   doc.add(hiddenTag);
-  const docLabel = chip('INPUT · DOCUMENT', { size: 11, height: 0.13 });
-  docLabel.position.set(0, DOC.h / 2 + 0.16, 0);
+  const docLabel = label('INPUT · DOCUMENT', { size: 11, height: 0.13 });
+  docLabel.position.set(0, DOC.h / 2 + 0.2, 0);
   doc.add(docLabel);
 
   // ---------------- payload tiles (split into halves) ----------------
@@ -126,8 +129,8 @@ export function createScene({ renderer, canvas, character }) {
   scene.add(threatGlow);
 
   // clean chunks that are allowed through
-  const clean = ['balance 5,375.80', 'march statement', 'acct ****3390'].map((label, i) => {
-    const c = chip(label, { fg: PALETTE.surface, bg: PALETTE.accent2, border: null, size: 12, height: 0.11, weight: 500 });
+  const clean = ['balance 5,375.80', 'march statement', 'acct ****3390'].map((text, i) => {
+    const c = label(text, { fg: PALETTE.surface, bg: PALETTE.accent2, border: null, size: 12, height: 0.11, weight: 500 });
     c.userData.i = i;
     scene.add(c);
     return c;
@@ -161,20 +164,20 @@ export function createScene({ renderer, canvas, character }) {
   const shieldPost = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.25, 8), inkMat());
   shieldPost.position.set(0, 0.2, 0);
   shield.add(shieldPost);
-  const shieldTag = chip('guard_input · LAKERA GUARD', { size: 11.5, height: 0.14, dot: PALETTE.accent2 });
-  shieldTag.position.set(0, 2.32, 0.05);
+  const shieldTag = label('guard_input · LAKERA GUARD', { size: 11.5, height: 0.14, dot: PALETTE.accent2 });
+  shieldTag.position.set(0, 2.5, 0.05);
   shield.add(shieldTag);
-  const verdict = chip('prompt_injection 0.98 → BLOCKED', { fg: PALETTE.surface, bg: PALETTE.threat, border: null, size: 12, height: 0.15, weight: 700 });
-  verdict.position.set(0, 2.1, 0.08);
+  // the score is an illustrative value, and the label says so
+  const verdict = label('BLOCKED · injection score 0.98 (illustrative)', { fg: PALETTE.surface, bg: PALETTE.threat, border: null, size: 11, height: 0.15, weight: 700 });
+  verdict.position.set(0, 2.2, 0.08);
   shield.add(verdict);
-  const passTag = chip('clean chunks → PASS', { fg: PALETTE.surface, bg: PALETTE.accent2, border: null, size: 11, height: 0.13, weight: 600 });
-  passTag.position.set(0, 0.36, 0.12);
-  shield.add(passTag);
+  // face the shield labels toward the viewer instead of along the angled shield
+  shieldTag.rotation.y = verdict.rotation.y = -shield.rotation.y + 0.15;
   const impactGlow = glowSprite(PALETTE.threat, 1.2, 0);
   scene.add(impactGlow);
 
   // ---------------- model + character ----------------
-  const model = modelCore({ label: 'MODEL · LLM' });
+  const model = modelCore({ label: 'MODEL · LLM', labelScale: LABEL_K });
   model.position.set(0.55, 0, -0.35);
   scene.add(model);
   const rig = createRobot(character, { name: 'scene5', beats: BEATS, events: EVENTS });
@@ -196,20 +199,9 @@ export function createScene({ renderer, canvas, character }) {
   const corridorFloor = new THREE.Mesh(roundedBox(5.6, 0.05, 1.2, 0.02), paperMat(PALETTE.shade));
   corridorFloor.position.set(1.35, 0.025, doorsZ + 0.25); corridorFloor.receiveShadow = true;
   scene.add(corridorFloor);
-  const toolsTag = chip('MCP TOOLS · EACH AGENT HOLDS ONLY ITS OWN KEYS', { size: 11, height: 0.14 });
-  toolsTag.position.set(1.35, 2.62, doorsZ);
+  const toolsTag = label('MCP TOOLS · EACH AGENT HOLDS ONLY ITS OWN KEYS', { size: 12.5, height: 0.15 });
+  toolsTag.position.set(1.35, 2.86, doorsZ);
   scene.add(toolsTag);
-
-  // dashed link: the injected "transfer the money" has nowhere to go
-  const dashGeo = new THREE.BufferGeometry().setFromPoints(new THREE.CatmullRomCurve3([
-    new THREE.Vector3(SHIELD_X + 0.2, 0.12, 0.6), new THREE.Vector3(0.9, 0.9, -0.6), new THREE.Vector3(3.2, 1.25, doorsZ + 0.4),
-  ]).getPoints(60));
-  const dash = new THREE.Line(dashGeo, new THREE.LineDashedMaterial({ color: PALETTE.threat, dashSize: 0.06, gapSize: 0.05, transparent: true, opacity: 0 }));
-  dash.computeLineDistances();
-  scene.add(dash);
-  const dashTag = chip('even if it got past: no agent holds this key', { fg: PALETTE.threat, size: 11, height: 0.13, kind: 'text', weight: 500 });
-  dashTag.position.set(2.75, 1.62, -1.75);
-  scene.add(dashTag);
 
   // ---------------- sandbox ----------------
   const box = buildSandbox();
@@ -220,9 +212,9 @@ export function createScene({ renderer, canvas, character }) {
     { p: 0.2, pos: [-2.9, 2.2, 7.0], look: [-2.85, 1.2, 0.1] },
     { p: 0.4, pos: [-1.7, 2.3, 6.6], look: [-2.65, 1.2, 0.2] },
     { p: 0.56, pos: [-1.0, 2.4, 7.0], look: [-1.95, 1.15, 0.1] },
-    { p: 0.72, pos: [1.0, 3.2, 7.8], look: [0.45, 1.1, -1.3] },
-    { p: 0.86, pos: [3.2, 2.8, 7.8], look: [2.35, 1.0, -0.3] },
-    { p: 1.0, pos: [3.9, 2.6, 7.4], look: [3.05, 0.95, 0.1] },
+    { p: 0.72, pos: [1.5, 2.9, 5.2], look: [1.35, 1.25, -2.0] },
+    { p: 0.86, pos: [3.3, 2.6, 5.9], look: [3.4, 1.05, -0.6] },
+    { p: 1.0, pos: [4.2, 2.4, 5.6], look: [4.2, 0.95, 0.2] },
   ]);
 
   // ======================================================================
@@ -279,15 +271,15 @@ export function createScene({ renderer, canvas, character }) {
     const keyhole = new THREE.Mesh(new THREE.CircleGeometry(0.018, 16), new THREE.MeshBasicMaterial({ color: PALETTE.ink }));
     keyhole.position.set(W - 0.12, H * 0.5 - 0.09, 0.024);
     hinge.add(keyhole);
-    const label = chip(d.tool + '()', { size: 12, height: 0.14, kind: 'mono', weight: 500 });
-    label.position.set(0, H + 0.42, 0.05);
-    g.add(label);
-    const status = chip(
+    const toolLabel = label(d.tool + '()', { size: 13.5, height: 0.15, kind: 'mono', weight: 500 });
+    toolLabel.position.set(0, H + 0.54, 0.05);
+    g.add(toolLabel);
+    const status = label(
       d.kind === 'open' ? 'HAS KEY · OPEN' : d.kind === 'confirm' ? 'PREPARED · WAITS FOR CONFIRM' : 'NO KEY · LOCKED',
-      { size: 10, height: 0.12, fg: PALETTE.surface, bg: d.kind === 'locked' ? PALETTE.threat : d.kind === 'confirm' ? PALETTE.accent : PALETTE.accent2, border: null, weight: 700 });
-    status.position.set(0, H + 0.24, 0.08);
+      { size: 12.5, height: 0.13, fg: PALETTE.surface, bg: d.kind === 'locked' ? PALETTE.threat : d.kind === 'confirm' ? PALETTE.accent : PALETTE.accent2, border: null, weight: 700 });
+    status.position.set(0, H + 0.28, 0.08);
     g.add(status);
-    const out = { d, g, hinge, inner, status, label, W, H };
+    const out = { d, g, hinge, inner, status, label: toolLabel, W, H };
     if (d.kind === 'locked') {
       const lock = new THREE.Group();
       const lb = new THREE.Mesh(roundedBox(0.16, 0.13, 0.06, 0.02), glowMat(PALETTE.threat, 0.25));
@@ -316,9 +308,10 @@ export function createScene({ renderer, canvas, character }) {
         const cx = w / 2 - 8 + tw / 2 + 8; ctx.moveTo(cx, h / 2); ctx.lineTo(cx + 4, h / 2 + 4); ctx.lineTo(cx + 11, h / 2 - 4); ctx.stroke();
       }, { ppu: 260 });
       btnDone.position.z = 0.028;
-      const who = chip('customer presses it, not the model', { size: 10, height: 0.11, kind: 'text', fg: PALETTE.muted, bg: null, border: null });
-      who.position.set(0, -0.15, 0);
+      const who = label('customer presses it, not the model', { size: 10, height: 0.11, kind: 'text', fg: PALETTE.ink, bg: PALETTE.surface, border: PALETTE.line });
+      who.position.set(0, -0.2, 0);
       btn.add(btnBody, btnFace, btnDone, who);
+      out.who = who;
       btn.position.set(0, 1.0, 0.42);
       g.add(btn);
       out.btn = { g: btn, body: btnBody, face: btnFace, done: btnDone };
@@ -337,11 +330,9 @@ export function createScene({ renderer, canvas, character }) {
       kt.position.set(0.085, -0.016, 0);
       key.add(kr, ks, kt);
       key.position.set(0.11, 0.18, 0.06);
-      const tag = chip(d.agent + ' agent', { size: 10, height: 0.11 });
-      tag.position.set(0, 0.48, 0);
-      a.add(body, visor, key, tag);
+      a.add(body, visor, key);
       scene.add(a);
-      out.agent = { g: a, key, tag };
+      out.agent = { g: a, key };
     }
     return out;
   }
@@ -382,23 +373,23 @@ export function createScene({ renderer, canvas, character }) {
       { t: '  BLOCKED · outside the sandbox', c: '#ff8a6a' },
     ];
     let shown = -1;
-    const term = textPlane(1.18, 0.78, () => {}, { ppu: 300 });
+    const term = textPlane(1.34, 0.92, () => {}, { ppu: 230 });
     const drawTerm = (n, cursor) => term.userData.ct.redraw((ctx, w, h) => {
       rrect(ctx, 0, 0, w, h, 14); ctx.fillStyle = PALETTE.ink; ctx.fill();
       ctx.fillStyle = '#2a2720'; ctx.fillRect(0, 34, w, 1);
       ['#ff5f3a', '#e8c36a', '#7d8fc7'].forEach((c, i) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(20 + i * 16, 17, 5, 0, 7); ctx.fill(); });
-      ctx.fillStyle = '#8f887a'; ctx.font = font('mono', 10.5, 500); ctx.fillText('mazdor · sandbox (docker, no host fs)', 72, 21);
+      ctx.fillStyle = '#8f887a'; ctx.font = font('mono', 10, 500); ctx.fillText('mazdor · sandbox (docker, no host fs)', 72, 21);
       ctx.font = font('mono', 12.5, 500);
-      for (let i = 0; i < n; i++) { ctx.fillStyle = lines[i].c; ctx.fillText(lines[i].t, 18, 64 + i * 25); }
-      if (cursor && n < lines.length) { ctx.fillStyle = PALETTE.accent; ctx.fillRect(18, 52 + n * 25, 8, 15); }
+      for (let i = 0; i < n; i++) { ctx.fillStyle = lines[i].c; ctx.fillText(lines[i].t, 18, 60 + i * 22); }
+      if (cursor && n < lines.length) { ctx.fillStyle = PALETTE.accent; ctx.fillRect(18, 48 + n * 22, 8, 15); }
     });
     drawTerm(0, true);
     const termCard = new THREE.Group();
-    const termBack = new THREE.Mesh(roundedBox(1.22, 0.82, 0.03, 0.03), inkMat(PALETTE.ink));
+    const termBack = new THREE.Mesh(roundedBox(1.38, 0.96, 0.03, 0.03), inkMat(PALETTE.ink));
     termBack.castShadow = true;
     term.position.z = 0.017;
     termCard.add(termBack, term);
-    termCard.position.set(-0.1, 0.16 + 0.62, -0.2);
+    termCard.position.set(-0.1, 0.16 + 0.66, -0.2);
     termCard.rotation.x = -0.08;
     g.add(termCard);
     // mazdor agent inside the box
@@ -406,17 +397,16 @@ export function createScene({ renderer, canvas, character }) {
     ag.position.set(0.6, 0.16 + 0.2, 0.25); ag.castShadow = true;
     g.add(ag);
     // the dangerous command projectile + ripple on the glass
-    const bolt = chip('rm -rf ~/', { fg: PALETTE.surface, bg: PALETTE.threat, border: null, size: 12, height: 0.13, weight: 700 });
+    const bolt = label('rm -rf ~/', { fg: PALETTE.surface, bg: PALETTE.threat, border: null, size: 12, height: 0.13, weight: 700 });
     g.add(bolt);
     const ripple = new THREE.Mesh(new THREE.RingGeometry(0.06, 0.075, 48), new THREE.MeshBasicMaterial({ color: PALETTE.threat, transparent: true, opacity: 0, toneMapped: false, side: THREE.DoubleSide, depthWrite: false }));
     ripple.position.set(0, 0.16 + 0.75, BD / 2 + 0.003);
     g.add(ripple);
-    const tag = chip('MAZDOR · CODING AGENT · SANDBOXED SHELL', { size: 11, height: 0.14, dot: PALETTE.accent });
-    tag.position.set(0, 0.16 + BH + 0.2, 0);
+    const tag = label('MAZDOR · CODING AGENT · SANDBOXED SHELL', { size: 11, height: 0.14, dot: PALETTE.accent });
+    tag.position.set(0, 0.16 + BH + 0.26, 0);
     g.add(tag);
-    const host = chip('host files, keys, network: out of reach', { size: 10.5, height: 0.12, kind: 'text', bg: null, border: null, fg: PALETTE.muted });
-    host.position.set(0, 0.04, BD / 2 + 0.3);
-    host.rotation.x = -Math.PI / 2;
+    const host = label('host files, keys, network: out of reach', { size: 10.5, height: 0.12, kind: 'text', bg: PALETTE.surface, border: PALETTE.line, fg: PALETTE.ink });
+    host.position.set(0, 0.3, BD / 2 + 0.12);
     g.add(host);
     return { g, glass, edges, termCard, ag, bolt, ripple, tag, host, BD, lines, drawTerm, get shown() { return shown; }, set shown(v) { shown = v; } };
   }
@@ -490,10 +480,10 @@ export function createScene({ renderer, canvas, character }) {
 
     // ---- clean chunks pass through the shield into the model
     clean.forEach((c, i) => {
-      const start = new THREE.Vector3(-3.3 + i * 0.12, 0.62 + i * 0.16, 0.65);
-      const thru = range(p, 0.42 + i * 0.02, 0.66 + i * 0.02);
+      const start = new THREE.Vector3(-3.3 + i * 0.12, 0.45 + i * 0.3, 0.65 + i * 0.12);
+      const thru = range(p, 0.42 + i * 0.045, 0.62 + i * 0.045);
       const into = new THREE.Vector3(0.55, 1.36, -0.35);
-      const mid = new THREE.Vector3(SHIELD_X + 0.3, 0.75 + i * 0.12, 0.45);
+      const mid = new THREE.Vector3(SHIELD_X + 0.3, 0.55 + i * 0.3, 0.45 + i * 0.12);
       const t = easeOut(thru);
       const a = t < 0.55 ? start.clone().lerp(mid, t / 0.55) : mid.clone().lerp(into, (t - 0.55) / 0.45);
       c.position.copy(a);
@@ -530,13 +520,17 @@ export function createScene({ renderer, canvas, character }) {
     impactGlow.position.set(hitPoint.u, hitPoint.v, 0.1).applyMatrix4(shield.matrixWorld);
     impactGlow.material.opacity = 0.55 * impact;
     impactGlow.scale.setScalar(1.0 + impact * 0.8);
-    setOpacity(verdict, seg(p, 0.5, 0.55));
+    // shield labels leave with the camera so the doors beat reads on its own
+    const shieldOut = 1 - seg(p, 0.62, 0.68);
+    setOpacity(verdict, seg(p, 0.5, 0.55) * shieldOut);
     verdict.scale.setScalar(lerp(0.85, 1, backOut(range(p, 0.5, 0.56))));
-    setOpacity(passTag, seg(p, 0.54, 0.6));
-    setOpacity(shieldTag, seg(p, 0.25, 0.35));
+    setOpacity(shieldTag, seg(p, 0.25, 0.35) * shieldOut);
 
     // ---- model glow when clean data arrives
     const mc = model.userData;
+    // the model steps back once the clean data is in, so it doesn't stand in front of the tool doors
+    const modelO = 1 - seg(p, 0.7, 0.76);
+    if (model.userData.o !== modelO) { model.userData.o = modelO; setOpacity(model, modelO); }
     mc.core.material.emissiveIntensity = 0.15 + bump(p, 0.6, 0.72) * 0.6 + Math.sin(time * 2) * 0.04;
     mc.ring.rotation.z = time * 0.4; mc.ring2.rotation.z = -time * 0.3;
     mc.core.position.y = 0.74 + 0.42 + 0.12 + Math.sin(time * 1.2) * 0.02;
@@ -552,9 +546,6 @@ export function createScene({ renderer, canvas, character }) {
     else box.g.getWorldPosition(rig.target).add(tmpV.set(0, 0.8, 0));
 
     // ---- doors
-    const dashO = seg(p, 0.64, 0.7) * (1 - seg(p, 0.86, 0.92));
-    dash.material.opacity = dashO * 0.9;
-    setOpacity(dashTag, dashO);
     setOpacity(toolsTag, seg(p, 0.6, 0.66));
     // doors and the sandbox only arrive after the shield beat, so 0.4-0.6 reads as one idea
     const corridorIn = seg(p, 0.58, 0.66);
@@ -563,7 +554,9 @@ export function createScene({ renderer, canvas, character }) {
       const appear = seg(p, 0.59 + i * 0.03, 0.66 + i * 0.03);
       dr.g.visible = appear > 0.01;
       dr.g.scale.set(1, Math.max(0.001, lerp(0.4, 1, easeOut(appear))), 1);
-      if (dr.fadeKey !== Math.round(appear * 20)) { dr.fadeKey = Math.round(appear * 20); for (const m of [dr.label]) setOpacity(m, appear); }
+      // door names fade once the sandbox is the focus
+      const labelO = appear * (1 - seg(p, 0.87, 0.91) * 0.85);
+      if (dr.fadeKey !== Math.round(labelO * 20)) { dr.fadeKey = Math.round(labelO * 20); setOpacity(dr.label, labelO); }
     });
     const sbAppear = seg(p, 0.72, 0.8);
     box.g.visible = sbAppear > 0.01;
@@ -571,7 +564,7 @@ export function createScene({ renderer, canvas, character }) {
     box.g.position.y = lerp(-0.05, 0, sbAppear);
     doors.forEach((dr, i) => {
       const base = 0.6 + i * 0.035;
-      setOpacity(dr.status, seg(p, base + 0.05, base + 0.09));
+      setOpacity(dr.status, seg(p, base + 0.05, base + 0.09) * (1 - seg(p, 0.87, 0.91) * 0.85));
       if (dr.agent) {
         const go = seg(p, base, base + 0.08);
         const from = new THREE.Vector3(0.55 + (i - 1) * 0.3, 0, 0.25);
@@ -592,7 +585,8 @@ export function createScene({ renderer, canvas, character }) {
         const prepared = seg(p, base + 0.09, base + 0.13);
         const pressed = seg(p, 0.8, 0.83);
         open = prepared * 0.18 + pressed * 0.82;
-        setOpacity(dr.btn.g, prepared * (1 - seg(p, 0.93, 0.98)));
+        setOpacity(dr.btn.g, prepared * (1 - seg(p, 0.88, 0.92)));
+        setOpacity(dr.who, prepared * (1 - seg(p, 0.83, 0.86)));
         dr.btn.g.position.y = 1.0 + Math.sin(time * 1.5) * 0.01;
         dr.btn.body.material.color.copy(cTmp.set(PALETTE.accent).lerp(cBlue, pressed));
         dr.btn.body.material.emissive.copy(dr.btn.body.material.color);
@@ -605,7 +599,7 @@ export function createScene({ renderer, canvas, character }) {
           dr.confirmed = conf;
           dr.status.userData.ct.redraw((ctx, w, h) => {
             rrect(ctx, 1, 1, w - 2, h - 2, h / 2 - 1); ctx.fillStyle = conf ? PALETTE.accent2 : PALETTE.accent; ctx.fill();
-            ctx.fillStyle = PALETTE.surface; ctx.font = font('mono', conf ? 9.5 : 10, 700); ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+            ctx.fillStyle = PALETTE.surface; ctx.font = font('mono', (conf ? 11.8 : 12.5) * LABEL_K, 700); ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
             ctx.fillText(conf ? 'CONFIRMED · NOW IT RUNS' : 'PREPARED · WAITS FOR CONFIRM', w / 2, h / 2 + 1);
           });
         }

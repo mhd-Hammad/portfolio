@@ -179,6 +179,7 @@ export function chip(text, { fg = PALETTE.ink, bg = PALETTE.surface, border = PA
     fillArrows(ctx, text, padX + dotW, h / 2 + 1, size);
   }, { ppu });
   mesh.userData.worldW = worldW;
+  mesh.userData.text = text;
   void pxH;
   return mesh;
 }
@@ -235,7 +236,7 @@ export function glowSprite(c = PALETTE.accent, size = 1, opacity = 0.5) {
 }
 
 /** The "model" object reused across chapters: ink-blue glossy core on a paper pedestal with an orbit ring. */
-export function modelCore({ label = 'MODEL', radius = 0.32 } = {}) {
+export function modelCore({ label = 'MODEL', radius = 0.32, labelScale = 1 } = {}) {
   const g = new THREE.Group();
   const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.46, 0.7, 48), paperMat(PALETTE.shade));
   ped.position.y = 0.35; ped.castShadow = ped.receiveShadow = true;
@@ -250,7 +251,7 @@ export function modelCore({ label = 'MODEL', radius = 0.32 } = {}) {
   const ring = new THREE.Mesh(new THREE.TorusGeometry(radius * 1.45, 0.006, 8, 128), inkMat(PALETTE.ink, { transparent: true, opacity: 0.55 }));
   ring.position.copy(core.position); ring.rotation.x = Math.PI / 2 - 0.25;
   const ring2 = ring.clone(); ring2.rotation.set(Math.PI / 2 + 0.5, 0.4, 0); ring2.scale.setScalar(1.12);
-  const tag = chip(label, { size: 12, height: 0.15, bg: PALETTE.surface });
+  const tag = chip(label, { size: 12 * labelScale, height: 0.15 * Math.sqrt(labelScale), bg: PALETTE.surface });
   tag.position.set(0, 0.36, 0.47); // on the pedestal front
   g.add(ped, cap, core, ring, ring2, tag);
   g.userData = { core, ring, ring2, tag };

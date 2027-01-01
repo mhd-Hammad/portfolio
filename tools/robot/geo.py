@@ -71,7 +71,9 @@ def make_materials():
     principled("metal_dark", (0.06, 0.06, 0.065), 0.3, metal=0.9)
     # deep glossy black: near-zero base, low dielectric specular with a cool dark tint so the warm
     # floor reflects as a faint grey instead of brown; sharp highlights stay from the low roughness
-    principled("visor_glass", (0.0006, 0.0006, 0.0008), 0.11, spec=0.22, spec_tint=(0.25, 0.28, 0.35))
+    # metallic with a very dark cool base: reflections are scaled down to ~3% and tinted blue-grey,
+    # so the warm floor no longer shows as brown; light highlights stay crisp (low roughness)
+    principled("visor_glass", (0.007, 0.009, 0.016), 0.06, metal=1.0, spec_tint=(0.03, 0.036, 0.05))
     # the thin light line inside the visor; Emission Strength is the control knob
     principled("visor", (0.02, 0.02, 0.02), 0.3, emit=(1.0, 0.86, 0.70), emit_strength=2.0)
     o = (srgb("FF"), srgb("4A"), srgb("1C"))
@@ -136,7 +138,7 @@ def bake(obj):
     bpy.data.meshes.remove(old)
 
 def part(name, verts, faces, mat, bone, solid=0.0, bevel=0.0, bevel_seg=2, bevel_angle=35,
-         subsurf=0, ref=None, closed=False, sharp=38, wn=True, solid_offset=-1.0):
+         subsurf=0, ref=None, closed=False, sharp=38, wn=True, solid_offset=-1.0, drop_inner=False, even=True):
     me = mesh_from(name, verts, faces)
     if ref is not None:
         orient(me, ref)
@@ -146,7 +148,15 @@ def part(name, verts, faces, mat, bone, solid=0.0, bevel=0.0, bevel_seg=2, bevel
     bpy.context.scene.collection.objects.link(obj)
     if solid:
         m = obj.modifiers.new("solid", 'SOLIDIFY')
-        m.thickness = solid; m.offset = solid_offset; m.use_even_offset = True; m.use_rim = True
+        m.thickness = solid; m.offset = solid_offset; m.use_even_offset = even; m.use_rim = True
+        if drop_inner and ref is not None:
+            # the inner wall of a shell that sits over a core is never visible: drop it (saves tris)
+            bake(obj)
+            bm = bmesh.new(); bm.from_mesh(obj.data)
+            kill = [f for f in bm.faces
+                    if f.normal.dot((f.calc_center_median() - ref(f.calc_center_median())).normalized()) < -0.35]
+            bmesh.ops.delete(bm, geom=kill, context='FACES')
+            bm.to_mesh(obj.data); bm.free()
     if bevel:
         m = obj.modifiers.new("bevel", 'BEVEL')
         m.width = bevel; m.segments = bevel_seg; m.limit_method = 'ANGLE'
@@ -225,8 +235,11 @@ def rbox(name, center, size, mat, bone, radius=0.004, seg=3, rot=None):
     me_obj = part(name, vs, faces, mat, bone, closed=True, bevel=radius, bevel_seg=seg, bevel_angle=30, sharp=60)
     return me_obj
 
+VOLS = []   # (name, bone, prof, z0, z1, cx, cy) solid volumes for the clipping checker
+
 def loft(name, prof, z0, z1, mat, bone, nu=32, nv=16, th0=None, th1=None, zb=None, zt=None,
-         solid=0.0, bevel=0.0, cx=0.0, cy=0.0, cap0=False, cap1=False, solid_offset=-1.0):
+         solid=0.0, bevel=0.0, cx=0.0, cy=0.0, cap0=False, cap1=False, solid_offset=-1.0, vol=None,
+         drop_inner=False, even=True, sharp=38, wn=True):
     """prof(z, th) -> (x, y) offset of the cross-section at height z and angle th (th=0 front/-Y,
     th=+90deg -> +X). Partial panels via th0/th1 (radians); zb/zt(th) override the z range."""
     closed = th0 is None
@@ -239,7 +252,10 @@ def loft(name, prof, z0, z1, mat, bone, nu=32, nv=16, th0=None, th1=None, zb=Non
         return (cx + x, cy + y, z)
     verts, faces = surf(fn, nu, nv, closed, cap0, cap1)
     ref = lambda c: Vector((cx, cy, c.z))
-    return part(name, verts, faces, mat, bone, solid=solid, bevel=bevel, ref=ref, solid_offset=solid_offset)
+    if vol:
+        VOLS.append((name, bone, prof, vol[0], vol[1], cx, cy))
+    return part(name, verts, faces, mat, bone, solid=solid, bevel=bevel, ref=ref, solid_offset=solid_offset,
+                drop_inner=drop_inner, even=even, sharp=sharp, wn=wn)
 
 def section(rx, ryf, ryb, n):
     """superellipse cross-section function factory."""
@@ -322,7 +338,7 @@ def build_head():
     base = (NT - 1) * NP
     for i in range(NP):
         faces.append((base + i, base + (i + 1) % NP, pole))
-    part("helmet", verts, faces, "shell_white", "head", solid=0.005, bevel=0.0014, ref=lambda c: C)
+    part("helmet", verts, faces, "shell_white", "head", solid=0.005, bevel=0.0014, ref=lambda c: C, drop_inner=True)
 
     # glossy black face mask, continuous over front, sides and chin
     NS = 13
@@ -365,10 +381,11 @@ def pec(z, th):
     """sculpted pectoral plane: crisp lower edge rising toward the armpit, soft upper blend."""
     a = abs(th)
     ze = 1.292 + 0.04 * min(1.0, a / 1.35) ** 1.6
-    lower = sig((z - ze) / 0.0075)
-    upper = 1 - sig((z - 1.415) / 0.022)
-    lat = gauss((a - 0.62) / 0.42) + 0.25 * gauss(a / 0.25)
-    return 0.022 * lower * upper * min(1.0, lat)
+    lower = sig((z - ze) / 0.006)
+    upper = 1 - sig((z - 1.418) / 0.024)
+    lat = gauss((a - 0.60) / 0.44) + 0.30 * gauss(a / 0.25)
+    rib = 0.006 * gauss((z - 1.255) / 0.03) * gauss((a - 0.55) / 0.35)      # soft lower ribcage plane
+    return 0.030 * lower * upper * min(1.0, lat) + rib
 
 def torso_prof(off=0.0, use_pec=True):
     base = section(TORSO_RX, TORSO_RYF, TORSO_RYB, TORSO_N)
@@ -388,14 +405,14 @@ def build_torso():
     zb = lambda th: 1.205 + 0.05 * max(0.0, math.cos(th)) ** 2
     zt = lambda th: 1.455 - 0.02 * math.sin(th) ** 2
     G = 0.009
-    loft("chest_front.L", pr, 0, 0, "shell_white", "chest", nu=16, nv=20, th0=G, th1=rad(86),
-         zb=zb, zt=zt, solid=0.005, bevel=0.0016)
-    loft("chest_front.R", pr, 0, 0, "shell_white", "chest", nu=16, nv=20, th0=-rad(86), th1=-G,
-         zb=zb, zt=zt, solid=0.005, bevel=0.0016)
+    loft("chest_front.L", pr, 0, 0, "shell_white", "chest", nu=18, nv=26, th0=G, th1=rad(86),
+         zb=zb, zt=zt, solid=0.005, bevel=0.0016, vol=(1.22, 1.45), drop_inner=True)
+    loft("chest_front.R", pr, 0, 0, "shell_white", "chest", nu=18, nv=26, th0=-rad(86), th1=-G,
+         zb=zb, zt=zt, solid=0.005, bevel=0.0016, drop_inner=True)
     loft("chest_back.L", pr, 0, 0, "shell_white", "chest", nu=13, nv=10, th0=rad(92), th1=math.pi - G,
-         zb=lambda th: 1.215, zt=lambda th: 1.462, solid=0.005, bevel=0.0016)
+         zb=lambda th: 1.215, zt=lambda th: 1.462, solid=0.005, bevel=0.0016, drop_inner=True)
     loft("chest_back.R", pr, 0, 0, "shell_white", "chest", nu=13, nv=10, th0=math.pi + G, th1=2*math.pi - rad(92),
-         zb=lambda th: 1.215, zt=lambda th: 1.462, solid=0.005, bevel=0.0016)
+         zb=lambda th: 1.215, zt=lambda th: 1.462, solid=0.005, bevel=0.0016, drop_inner=True)
 
     # black abdomen: three broad flat bands with narrow grooves (spine bone)
     rx = hermite_keys([(1.04, 0.102), (1.10, 0.090), (1.16, 0.094), (1.245, 0.117)])
@@ -406,83 +423,118 @@ def build_torso():
         if z > 1.204 or z < 1.078: k = 0.95
         e = 2 / 2.6
         return rx(z) * k * spow(math.sin(th), e), -ry(z) * k * spow(math.cos(th), e)
-    loft("abdomen", abd, 1.04, 1.245, "joint_graphite", "spine", nu=32, nv=34, cap0=True, cap1=True)
+    loft("abdomen", abd, 1.04, 1.245, "joint_graphite", "spine", nu=32, nv=34, cap0=True, cap1=True, vol=(1.045, 1.24))
     cylinder("waist_rod", (0, 0.068, 1.15), 0.008, 0.13, segs=10, bone="spine", mat="metal_dark", bevel=0.001)
 
-    # pelvis (hips bone): smoother brief-shaped shell
-    prx = hermite_keys([(0.86, 0.050), (0.885, 0.097), (0.92, 0.131), (0.97, 0.146), (1.02, 0.140),
-                        (1.06, 0.124), (1.09, 0.112)])
-    pryf = hermite_keys([(0.86, 0.052), (0.90, 0.083), (0.96, 0.094), (1.03, 0.090), (1.09, 0.080)])
-    pryb = hermite_keys([(0.86, 0.055), (0.90, 0.094), (0.95, 0.106), (1.02, 0.099), (1.09, 0.082)])
-    ppr = section(prx, pryf, pryb, lambda z: 2.5)
+    # pelvis (hips bone): streamlined shell, narrower at the crotch, V-cut leg openings
+    prx = hermite_keys([(0.855, 0.045), (0.88, 0.088), (0.92, 0.124), (0.97, 0.139), (1.02, 0.134),
+                        (1.06, 0.121), (1.09, 0.112)])
+    pryf = hermite_keys([(0.855, 0.048), (0.90, 0.080), (0.96, 0.092), (1.03, 0.089), (1.09, 0.080)])
+    pryb = hermite_keys([(0.855, 0.052), (0.90, 0.090), (0.95, 0.103), (1.02, 0.097), (1.09, 0.082)])
+    ppb = section(prx, pryf, pryb, lambda z: 2.6)
+    def ppr(z, th):   # soft lower-belly plane at the front
+        x, y = ppb(z, th)
+        return radial(x, y, 0.004 * gauss((z - 0.99) / 0.05) * gauss(th / 0.7))
     core = lambda z, th: tuple(c * 0.93 for c in ppr(z, th))
     loft("pelvis_core", core, 0.855, 1.07, "joint_graphite", "hips", nu=28, nv=10, cap0=True, cap1=True)
-    zbf = lambda th: 0.886 + 0.082 * abs(math.sin(th)) ** 1.7
-    loft("pelvis_front", ppr, 0, 0, "shell_white", "hips", nu=26, nv=13, th0=-rad(87), th1=rad(87),
-         zb=zbf, zt=lambda th: 1.085, solid=0.005, bevel=0.0016)
-    loft("pelvis_back", ppr, 0, 0, "shell_white", "hips", nu=22, nv=11, th0=rad(93), th1=rad(267),
-         zb=lambda th: 0.905 + 0.063 * abs(math.sin(th)) ** 1.7, zt=lambda th: 1.085, solid=0.005, bevel=0.0016)
+    zbf = lambda th: 0.872 + 0.094 * abs(math.sin(th)) ** 1.45
+    loft("pelvis_front", ppr, 0, 0, "shell_white", "hips", nu=30, nv=15, th0=-rad(87), th1=rad(87),
+         zb=zbf, zt=lambda th: 1.085, solid=0.005, bevel=0.0016, vol=(0.87, 1.08), drop_inner=True)
+    loft("pelvis_back", ppr, 0, 0, "shell_white", "hips", nu=24, nv=12, th0=rad(93), th1=rad(267),
+         zb=lambda th: 0.900 + 0.066 * abs(math.sin(th)) ** 1.6, zt=lambda th: 1.085, solid=0.005, bevel=0.0016,
+         drop_inner=True)
 
 SHX = 0.188
+
+def section4(rxo, rxi, ryf, ryb, n):
+    """superellipse section with separate outer (+X) / inner (-X) half-widths and front/back depths."""
+    def p(z, th):
+        e = 2.0 / n(z)
+        s, c = math.sin(th), math.cos(th)
+        rx = rxo(z) if s > 0 else rxi(z)
+        ry = ryf(z) if c > 0 else ryb(z)
+        return rx * spow(s, e), -ry * spow(c, e)
+    return p
+
+def dome(z, a, b, k, top=True):
+    """radius factor that rounds a shell end inward over the last (b - a) of its length."""
+    s = (z - a) / (b - a) if top else (b - z) / (b - a)
+    s = max(0.0, min(1.0, s))
+    return 1.0 - k * s * s
+
+def shaped(base, bumps, ends):
+    """base section + radial muscle bumps + end rounding. bumps(z, th) -> metres; ends(z, th) -> factor."""
+    def p(z, th):
+        x, y = base(z, th)
+        x, y = radial(x, y, bumps(z, th))
+        f = ends(z, th)
+        return x * f, y * f
+    return p
 
 # ------------------------------------------------------------------- arm (v2)
 def build_arm_L():
     X = SHX
     cylinder("shoulder_ball.L", (X - 0.004, 0, 1.392), 0.036, 0.052, axis='X', segs=20, bone="upper_arm.L", bevel=0.007)
     # armoured shoulder cap: squarish, leaning in toward the neck so its top runs into the chest line
-    crx = hermite_keys([(1.30, 0.053), (1.35, 0.058), (1.40, 0.059), (1.43, 0.054), (1.448, 0.040), (1.459, 0.003)])
-    cryf = hermite_keys([(1.30, 0.055), (1.35, 0.063), (1.40, 0.065), (1.43, 0.059), (1.448, 0.043), (1.459, 0.003)])
+    crx = hermite_keys([(1.30, 0.053), (1.35, 0.058), (1.40, 0.059), (1.428, 0.055), (1.446, 0.044), (1.456, 0.028), (1.461, 0.008)])
+    cryf = hermite_keys([(1.30, 0.055), (1.35, 0.063), (1.40, 0.065), (1.428, 0.060), (1.446, 0.047), (1.456, 0.030), (1.461, 0.008)])
     cbase = section(crx, cryf, lambda z: cryf(z) * 0.97, lambda z: 2.9)
+    CZ0, CZ1 = 1.418, 1.462
     def cap(z, th):
-        x, y = cbase(z, th)
+        if z > CZ0:   # elliptical dome over the top: smooth crown, no cusp
+            x, y = cbase(CZ0, th)
+            f = math.sqrt(max(0.0, 1 - ((z - CZ0) / (CZ1 - CZ0)) ** 2))
+            x *= f; y *= f
+        else:
+            x, y = cbase(z, th)
         x -= 0.22 * (z - 1.30)
         x += 0.003 * gauss((z - 1.385) / 0.03) * max(0.0, math.sin(th))   # subtle outer ridge
         return x, y
-    loft("deltoid.L", cap, 0, 0, "shell_white", "upper_arm.L", nu=22, nv=12, cx=X + 0.006,
+    loft("deltoid.L", cap, 0, 0, "shell_white", "upper_arm.L", nu=22, nv=15, cx=X + 0.006, sharp=85, wn=False,
          zb=lambda th: 1.30 + 0.025 * (1 - math.sin(th)) + 0.012 * math.cos(th) ** 2,
-         zt=lambda th: 1.459, cap1=True, solid=0.004, bevel=0.0014)
-    # upper arm: deltoid insertion -> bicep (front) / tricep (back) -> narrow above the elbow
-    urx = hermite_keys([(1.17, 0.036), (1.21, 0.040), (1.27, 0.044), (1.31, 0.046), (1.338, 0.046)])
-    uryf = hermite_keys([(1.17, 0.036), (1.20, 0.042), (1.245, 0.050), (1.29, 0.047), (1.338, 0.045)])
-    uryb = hermite_keys([(1.17, 0.039), (1.22, 0.046), (1.27, 0.050), (1.31, 0.048), (1.338, 0.046)])
-    upr = section(urx, uryf, uryb, lambda z: 2.3)
-    loft("bicep.L", upr, 0, 0, "shell_white", "upper_arm.L", nu=20, nv=12, cx=X,
-         zb=lambda th: 1.170 + 0.024 * max(0.0, math.cos(th)) ** 2, zt=lambda th: 1.338,
-         solid=0.004, bevel=0.0014)
-    cylinder("upper_arm_core.L", (X, 0, 1.25), 0.032, 0.22, segs=16, bone="upper_arm.L")
-    cylinder("elbow.L", (X, 0.0, 1.115), 0.033, 0.066, axis='X', segs=22, bone="forearm.L", bevel=0.004)
+         zt=lambda th: 1.4615, cap1=True, solid=0.004, bevel=0.0, even=False)
+    # upper arm: deltoid insertion -> bicep (front) / tricep (back) -> narrow, rounded above the elbow.
+    # inner side kept flatter so the arm clears the ribcage when it swings or crosses the body
+    urxo = hermite_keys([(1.17, 0.033), (1.21, 0.039), (1.27, 0.045), (1.338, 0.046)])
+    urxi = hermite_keys([(1.17, 0.031), (1.21, 0.035), (1.27, 0.038), (1.338, 0.039)])
+    uryf = hermite_keys([(1.17, 0.032), (1.20, 0.039), (1.24, 0.048), (1.285, 0.047), (1.338, 0.043)])
+    uryb = hermite_keys([(1.17, 0.036), (1.215, 0.046), (1.265, 0.050), (1.30, 0.048), (1.338, 0.045)])
+    ub = section4(urxo, urxi, uryf, uryb, lambda z: 2.3)
+    ubz = lambda th: 1.172 + 0.046 * max(0.0, math.cos(th)) ** 1.6     # front cut back for elbow flexion
+    upr = shaped(ub, lambda z, th: 0.004 * gauss((z - 1.245) / 0.035) * gauss(th / 0.6),
+                 lambda z, th: dome(z, ubz(th) + 0.032, ubz(th), 0.16, top=False))
+    loft("bicep.L", upr, 0, 0, "shell_white", "upper_arm.L", nu=22, nv=14, cx=X,
+         zb=ubz, zt=lambda th: 1.338, solid=0.004, bevel=0.0014, vol=(1.226, 1.335))
+    cylinder("upper_arm_core.L", (X, 0, 1.25), 0.030, 0.22, segs=16, bone="upper_arm.L")
+    cylinder("elbow.L", (X, 0.0, 1.115), 0.031, 0.062, axis='X', segs=22, bone="forearm.L", bevel=0.004)
     for s in (-1, 1):
-        cylinder(f"elbow_cap{s}.L", (X + s*0.035, 0.0, 1.115), 0.025, 0.006, axis='X', segs=14,
+        cylinder(f"elbow_cap{s}.L", (X + s*0.033, 0.0, 1.115), 0.024, 0.006, axis='X', segs=14,
                  bone="forearm.L", mat="metal_dark", bevel=0.0015)
-    # forearm: full just below the elbow, tapering to a slim wrist; inner/front top chamfered for flexion
-    frx = hermite_keys([(0.895, 0.028), (0.93, 0.030), (0.98, 0.037), (1.03, 0.044), (1.062, 0.046), (1.086, 0.042)])
-    fryf = lambda z: frx(z) * 1.07
-    fryb = lambda z: frx(z) * 1.04
-    fbase = section(frx, fryf, fryb, lambda z: 2.4)
-    def fpr(z, th):
-        x, y = fbase(z, th)
-        b = 0.003 * gauss((z - 1.035) / 0.03) * gauss((th - 1.9) / 0.5)   # brachioradialis swell (outer-back)
-        return radial(x, y, b)
-    fzt = lambda th: 1.086 - 0.034 * max(0.0, math.cos(th)) ** 2
-    loft("forearm_out.L", fpr, 0, 0, "shell_white", "forearm.L", nu=13, nv=10, cx=X,
-         th0=rad(4), th1=rad(176), zb=lambda th: 0.896, zt=fzt, solid=0.004, bevel=0.0013)
-    loft("forearm_in.L", fpr, 0, 0, "shell_white", "forearm.L", nu=13, nv=10, cx=X,
+    # forearm: full just below the elbow, tapering to a slim wrist; front top chamfered for flexion
+    frx = hermite_keys([(0.895, 0.025), (0.93, 0.028), (0.975, 0.034), (1.02, 0.041), (1.055, 0.044), (1.086, 0.042)])
+    fb = section4(frx, lambda z: frx(z) * 0.94, lambda z: frx(z) * 1.04, lambda z: frx(z) * 1.10, lambda z: 2.4)
+    fzt = lambda th: 1.084 - 0.056 * max(0.0, math.cos(th)) ** 1.6
+    fpr = shaped(fb, lambda z, th: 0.005 * gauss((z - 1.030) / 0.035) * gauss((th - 1.9) / 0.55),   # brachioradialis
+                 lambda z, th: dome(z, fzt(th) - 0.030, fzt(th), 0.17) * dome(z, 0.915, 0.896, 0.06, top=False))
+    loft("forearm_out.L", fpr, 0, 0, "shell_white", "forearm.L", nu=14, nv=12, cx=X,
+         th0=rad(4), th1=rad(176), zb=lambda th: 0.896, zt=fzt, solid=0.004, bevel=0.0013, vol=(0.90, 1.026))
+    loft("forearm_in.L", fpr, 0, 0, "shell_white", "forearm.L", nu=14, nv=12, cx=X,
          th0=rad(184), th1=rad(356), zb=lambda th: 0.896, zt=fzt, solid=0.004, bevel=0.0013)
-    cylinder("forearm_core.L", (X, 0, 0.99), 0.026, 0.23, segs=14, bone="forearm.L")
-    cylinder("wrist_ring.L", (X, 0, 0.884), 0.028, 0.016, segs=18, bone="forearm.L", mat="metal_dark", bevel=0.003)
+    cylinder("forearm_core.L", (X, 0, 0.99), 0.024, 0.23, segs=14, bone="forearm.L")
+    cylinder("wrist_ring.L", (X, 0, 0.884), 0.027, 0.016, segs=18, bone="forearm.L", mat="metal_dark", bevel=0.003)
     build_hand_L(X)
 
 # ------------------------------------------------------------------ hand (v2)
 FINGERS = {  # name: (y, width, thickness, [segment lengths])
-    "index":  (-0.0272, 0.0156, 0.0162, [0.043, 0.026, 0.021]),
-    "middle": (-0.0090, 0.0162, 0.0168, [0.047, 0.029, 0.023]),
-    "ring":   (0.0092, 0.0156, 0.0162, [0.044, 0.027, 0.021]),
-    "pinky":  (0.0262, 0.0140, 0.0148, [0.035, 0.021, 0.018]),
+    "index":  (-0.0246, 0.0144, 0.0152, [0.042, 0.026, 0.021]),
+    "middle": (-0.0082, 0.0150, 0.0158, [0.046, 0.028, 0.022]),
+    "ring":   (0.0082, 0.0144, 0.0152, [0.043, 0.026, 0.021]),
+    "pinky":  (0.0238, 0.0128, 0.0138, [0.034, 0.021, 0.018]),
 }
-FINGER_BASE_Z = 0.763
-THUMB_BASE = Vector((0.188 - 0.005, -0.036, 0.843))
+FINGER_BASE_Z = 0.757
+THUMB_BASE = Vector((0.188 - 0.004, -0.031, 0.840))
 THUMB_DIR = Vector((-0.22, -0.50, -0.84)).normalized()
-THUMB_SEGS = [0.038, 0.030, 0.024]
+THUMB_SEGS = [0.037, 0.029, 0.023]
 
 def phalanx(name, top, length, w, th, bone, tip=False, rot=None, nu=10, nv=8):
     """rounded, slightly tapered finger segment hanging down (-Z) from `top`; x = thickness, y = width."""
@@ -492,7 +544,7 @@ def phalanx(name, top, length, w, th, bone, tip=False, rot=None, nu=10, nv=8):
         e0 = (1 - max(0.0, 1 - 2 * v) ** 4) ** 0.35
         e1 = (1 - max(0.0, 2 * v - 1) ** (2.0 if tip else 4)) ** (0.5 if tip else 0.35)
         e = max(0.32 if not tip else 0.18, e0 * e1)
-        tap = 1 - 0.14 * v
+        tap = 1 - 0.10 * v
         x = th / 2 * tap * e * spow(math.cos(a), 2 / 2.4)
         y = w / 2 * tap * e * spow(math.sin(a), 2 / 2.4)
         if tip:  # nail side (back of finger, +X) slightly flatter
@@ -507,25 +559,35 @@ def phalanx(name, top, length, w, th, bone, tip=False, rot=None, nu=10, nv=8):
     return part(name, verts, faces, "joint_graphite", bone, ref=ref, sharp=70)
 
 def build_hand_L(X):
-    rbox("palm.L", (X, -0.002, 0.814), (0.026, 0.078, 0.102), "joint_graphite", "hand.L", radius=0.008)
-    rbox("hand_plate.L", (X + 0.0148, -0.002, 0.819), (0.007, 0.069, 0.080), "shell_white", "hand.L", radius=0.003)
-    ellipsoid("wrist_ball.L", (X, 0, 0.866), (0.023, 0.023, 0.02), "joint_graphite", "hand.L", nu=14, nv=8)
+    # palm: slim tapered block, narrow at the wrist and widest across the knuckles, slightly domed back
+    Z0, Z1 = FINGER_BASE_Z + 0.002, 0.864
+    ph = hermite_keys([(Z0, 0.0108), (0.79, 0.0118), (0.83, 0.0122), (Z1, 0.0112)])      # half thickness
+    pw = hermite_keys([(Z0, 0.0345), (0.78, 0.0348), (0.83, 0.0318), (Z1, 0.0265)])      # half width
+    pb = section(ph, pw, pw, lambda z: 3.2)
+    pend = lambda z, th: dome(z, Z0 + 0.008, Z0, 0.10, top=False) * dome(z, Z1 - 0.010, Z1, 0.12)
+    palm = shaped(pb, lambda z, th: 0.0022 * max(0.0, math.sin(th)) ** 2, pend)
+    loft("palm.L", palm, Z0, Z1, "joint_graphite", "hand.L", nu=24, nv=9, cx=X, cy=-0.002, cap0=True, cap1=True)
+    plate = shaped(pb, lambda z, th: 0.0022 * max(0.0, math.sin(th)) ** 2 + 0.0008, pend)
+    loft("hand_plate.L", plate, 0, 0, "shell_white", "hand.L", nu=12, nv=8, cx=X, cy=-0.002,
+         th0=rad(38), th1=rad(142), zb=lambda th: 0.772, zt=lambda th: 0.852, solid=0.0026, solid_offset=1.0,
+         bevel=0.0009)
+    ellipsoid("wrist_ball.L", (X, 0, 0.866), (0.021, 0.021, 0.019), "joint_graphite", "hand.L", nu=14, nv=8)
     for fname, (y, w, th, segs) in FINGERS.items():
         z = FINGER_BASE_Z
         for k, L in enumerate(segs):
             bone = f"{fname}_0{k+1}.L"
             tip = k == 2
-            cylinder(f"{fname}_k{k}.L", (X, y, z), th * 0.40, w * 0.78, axis='Y', segs=8, bone=bone,
+            cylinder(f"{fname}_k{k}.L", (X, y, z), th * 0.40, w * 0.80, axis='Y', segs=8, bone=bone,
                      bevel=0.0, rings=2)
             phalanx(f"{fname}_s{k}.L", (X, y, z + 0.0015), L - 0.0010 + (0.002 if tip else 0),
-                    w * (1 - 0.05 * k), th * (1 - 0.06 * k), bone, tip=tip)
+                    w * (1 - 0.04 * k), th * (1 - 0.05 * k), bone, tip=tip)
             z -= L
     rot = Vector((0, 0, -1)).rotation_difference(THUMB_DIR).to_matrix()
     p = THUMB_BASE.copy()
     for k, L in enumerate(THUMB_SEGS):
         bone = f"thumb_0{k+1}.L"
-        ellipsoid(f"thumb_k{k}.L", p, (0.0085, 0.0085, 0.0085), "joint_graphite", bone, nu=8, nv=6)
-        t = 0.0182 - 0.0015 * k
+        ellipsoid(f"thumb_k{k}.L", p, (0.008, 0.008, 0.008), "joint_graphite", bone, nu=8, nv=6)
+        t = 0.0172 - 0.0014 * k
         phalanx(f"thumb_s{k}.L", p - THUMB_DIR * 0.0015, L + (0.002 if k == 2 else 0.0005), t * 1.04, t, bone,
                 tip=(k == 2), rot=rot)
         p = p + THUMB_DIR * L
@@ -535,41 +597,49 @@ def build_leg_L():
     X = 0.095
     ellipsoid("hip_ball.L", (X, 0, 0.925), (0.055, 0.057, 0.057), "joint_graphite", "thigh.L", nu=20, nv=12)
     cylinder("thigh_core.L", (X, 0, 0.72), 0.045, 0.36, segs=18, bone="thigh.L")
-    trx = hermite_keys([(0.555, 0.048), (0.60, 0.053), (0.70, 0.064), (0.80, 0.074), (0.86, 0.077), (0.91, 0.074)])
-    tryf = hermite_keys([(0.555, 0.047), (0.62, 0.056), (0.72, 0.070), (0.80, 0.077), (0.91, 0.072)])
-    tryb = hermite_keys([(0.555, 0.048), (0.62, 0.054), (0.72, 0.066), (0.82, 0.076), (0.91, 0.077)])
-    tbase = section(trx, tryf, tryb, lambda z: 2.3)
-    def tpr(z, th):
-        x, y = tbase(z, th)
-        b = (0.006 * gauss((z - 0.75) / 0.075) * gauss(th / 0.55)            # rectus femoris (front)
-             + 0.008 * gauss((z - 0.625) / 0.045) * gauss((th + 0.80) / 0.42)  # vastus medialis teardrop (inner, low)
-             + 0.004 * gauss((z - 0.70) / 0.08) * gauss((th - 1.15) / 0.45))   # vastus lateralis (outer)
-        return radial(x, y, b)
-    zt = lambda th: 0.852 + 0.05 * max(0.0, math.sin(th)) ** 1.5
-    loft("thigh_front.L", tpr, 0, 0, "shell_white", "thigh.L", nu=22, nv=14, cx=X, th0=-rad(100), th1=rad(100),
-         zb=lambda th: 0.556 - 0.006*math.cos(th), zt=zt, solid=0.005, bevel=0.0016)
-    loft("thigh_back.L", tpr, 0, 0, "shell_white", "thigh.L", nu=14, nv=14, cx=X, th0=rad(104), th1=rad(256),
-         zb=lambda th: 0.565, zt=zt, solid=0.005, bevel=0.0016)
-    cylinder("knee.L", (X, 0.004, 0.49), 0.042, 0.086, axis='X', segs=24, bone="shin.L", bevel=0.005)
+    # thigh: broad under the hip, quad mass at the front, teardrop above the inner knee, tapering to the knee;
+    # the top edge rises to the outside and rounds inward so it tucks under the pelvis when the leg swings
+    trxo = hermite_keys([(0.555, 0.048), (0.62, 0.055), (0.70, 0.063), (0.78, 0.069), (0.86, 0.071), (0.93, 0.069)])
+    trxi = hermite_keys([(0.555, 0.044), (0.62, 0.051), (0.70, 0.058), (0.78, 0.063), (0.86, 0.064), (0.93, 0.061)])
+    tryf = hermite_keys([(0.555, 0.046), (0.64, 0.054), (0.74, 0.063), (0.82, 0.068), (0.93, 0.066)])
+    tryb = hermite_keys([(0.555, 0.047), (0.66, 0.055), (0.78, 0.067), (0.86, 0.071), (0.93, 0.069)])
+    tb = section4(trxo, trxi, tryf, tryb, lambda z: 2.25)
+    def tbump(z, th):
+        return (0.011 * gauss((z - 0.755) / 0.085) * gauss(th / 0.52)                       # rectus femoris
+                + 0.012 * gauss((z - 0.620) / 0.048) * gauss((th + 0.85) / 0.40)             # vastus medialis
+                + 0.006 * gauss((z - 0.715) / 0.080) * gauss((th - 1.25) / 0.45)             # vastus lateralis
+                + 0.005 * gauss((z - 0.745) / 0.090) * (gauss((th - 2.75) / 0.4) + gauss((th - 3.55) / 0.4)))
+    tzt = lambda th: 0.868 + 0.040 * math.sin(th) - 0.018 * max(0.0, -math.cos(th)) ** 2
+    tpr = shaped(tb, tbump, lambda z, th: dome(z, tzt(th) - 0.055, tzt(th), 0.24)
+                 * dome(z, 0.585, 0.556, 0.08, top=False))
+    loft("thigh_front.L", tpr, 0, 0, "shell_white", "thigh.L", nu=24, nv=16, cx=X, th0=-rad(100), th1=rad(100),
+         zb=lambda th: 0.556 - 0.006*math.cos(th), zt=tzt, solid=0.005, bevel=0.0016, vol=(0.56, 0.86))
+    loft("thigh_back.L", tpr, 0, 0, "shell_white", "thigh.L", nu=14, nv=16, cx=X, th0=rad(104), th1=rad(256),
+         zb=lambda th: 0.565, zt=tzt, solid=0.005, bevel=0.0016)
+    cylinder("knee.L", (X, 0.004, 0.49), 0.041, 0.084, axis='X', segs=24, bone="shin.L", bevel=0.005)
     for s in (-1, 1):
-        cylinder(f"knee_cap{s}.L", (X + s*0.045, 0.004, 0.49), 0.031, 0.007, axis='X', segs=14, bone="shin.L",
+        cylinder(f"knee_cap{s}.L", (X + s*0.044, 0.004, 0.49), 0.030, 0.007, axis='X', segs=14, bone="shin.L",
                  mat="metal_dark", bevel=0.0015)
-    cylinder("shin_core.L", (X, 0.0, 0.29), 0.032, 0.40, segs=16, bone="shin.L")
-    srx = hermite_keys([(0.12, 0.030), (0.20, 0.035), (0.32, 0.046), (0.40, 0.050), (0.455, 0.049)])
-    sryf = hermite_keys([(0.12, 0.033), (0.25, 0.039), (0.40, 0.046), (0.455, 0.047)])
-    sryb = hermite_keys([(0.12, 0.032), (0.18, 0.037), (0.26, 0.054), (0.34, 0.070), (0.40, 0.069), (0.455, 0.053)])
-    sbase = section(srx, sryf, sryb, lambda z: 2.3)
-    def spr(z, th):
-        x, y = sbase(z, th)
-        b = (0.007 * gauss((z - 0.355) / 0.055) * (gauss((th - 2.64) / 0.34) + gauss((th - 3.64) / 0.34))  # calf heads
-             + 0.0025 * gauss(th / 0.22) * gauss((z - 0.30) / 0.14))                                       # tibia crest
-        return radial(x, y, b)
-    loft("shin_front.L", spr, 0.12, 0.448, "shell_white", "shin.L", nu=18, nv=13, cx=X, th0=-rad(96), th1=rad(96),
-         solid=0.005, bevel=0.0016)
-    loft("calf.L", spr, 0.13, 0.452, "shell_white", "shin.L", nu=15, nv=14, cx=X, th0=rad(101), th1=rad(259),
+    cylinder("shin_core.L", (X, 0.0, 0.29), 0.030, 0.40, segs=16, bone="shin.L")
+    # shin: narrow crest at the front, strong two-headed calf curve at the back, slim above the ankle
+    srxo = hermite_keys([(0.12, 0.026), (0.20, 0.032), (0.30, 0.042), (0.38, 0.046), (0.45, 0.045)])
+    srxi = lambda z: srxo(z) * 0.95
+    sryf = hermite_keys([(0.12, 0.030), (0.25, 0.036), (0.38, 0.043), (0.45, 0.045)])
+    sryb = hermite_keys([(0.12, 0.030), (0.17, 0.034), (0.24, 0.049), (0.31, 0.065), (0.37, 0.069),
+                         (0.42, 0.063), (0.45, 0.052)])
+    sb = section4(srxo, srxi, sryf, sryb, lambda z: 2.3)
+    def sbump(z, th):
+        return (0.008 * gauss((z - 0.345) / 0.055) * (gauss((th - 2.62) / 0.36) + gauss((th - 3.66) / 0.36))
+                + 0.003 * gauss(th / 0.22) * gauss((z - 0.30) / 0.14)
+                + 0.006 * gauss((z - 0.36) / 0.06) * gauss((th - 0.75) / 0.35))          # tibialis (outer front)
+    spr = shaped(sb, sbump, lambda z, th: dome(z, 0.42, 0.452, 0.10) * dome(z, 0.145, 0.12, 0.06, top=False))
+    loft("shin_front.L", spr, 0.12, 0.448, "shell_white", "shin.L", nu=18, nv=15, cx=X, th0=-rad(96), th1=rad(96),
+         solid=0.005, bevel=0.0016, vol=(0.125, 0.445))
+    loft("calf.L", spr, 0.13, 0.452, "shell_white", "shin.L", nu=15, nv=15, cx=X, th0=rad(101), th1=rad(259),
          solid=0.005, bevel=0.0016)
     cylinder("ankle.L", (X, 0.0, 0.08), 0.031, 0.072, axis='X', segs=20, bone="foot.L", bevel=0.004)
     build_foot_L(X)
+
 
 
 def build_neck():
@@ -640,4 +710,8 @@ def build_robot():
     left = PARTS[n0:]
     for obj, bone in list(left):
         mirror_part(obj, bone.replace(".L", ".R"))
+    for name, bone, prof, z0, z1, cx, cy in list(VOLS):
+        if bone.endswith(".L"):
+            pr = (lambda p: (lambda z, th: (-p(z, -th)[0], p(z, -th)[1])))(prof)
+            VOLS.append((name.replace(".L", ".R"), bone.replace(".L", ".R"), pr, z0, z1, -cx, cy))
     return PARTS

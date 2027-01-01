@@ -46,11 +46,13 @@ export function createScene({ renderer, character }) {
     name: 'scene2',
     beats: beats([0, 'idle'], [0.12, 'reach'], [0.58, 'point'], [0.84, 'present']),
   });
-  robot.root.position.set(-3.05, 0, 0.75);
-  robot.root.rotation.y = 0.75;
+  // stands at the front-left corner of the space so the reach goes into the edge of the cloud
+  const ROBOT_AT = V(-1.25, 0, 1.0);
+  robot.root.position.copy(ROBOT_AT);
+  robot.root.rotation.y = 1.2;
   scene.add(robot.root);
   const cs = contactShadow(0.7, 0.4);
-  cs.position.set(-3.05, 0.003, 0.75);
+  cs.position.set(ROBOT_AT.x, 0.003, ROBOT_AT.z);
   scene.add(cs);
 
   // ---- the space itself: a faint ink frame with ticks ----
@@ -164,8 +166,8 @@ export function createScene({ renderer, character }) {
   qLab.userData.body.material.emissive.set(palette.accent).multiplyScalar(0.5);
   qLab.userData.body.material.toneMapped = false;
   scene.add(qLab);
-  const qStart = V(-2.55, 1.45, 1.0); // near his pointing hand
-  const qPath = new THREE.QuadraticBezierCurve3(qStart, V(-1.3, 2.9, 0.4), QUERY_POS);
+  const qStart = V(-0.75, 1.45, 1.15); // near his pointing hand
+  const qPath = new THREE.QuadraticBezierCurve3(qStart, V(-0.4, 2.9, 0.5), QUERY_POS);
 
   const nnLinks = NEAREST.map((pi) => {
     const to = projects[pi].pos;

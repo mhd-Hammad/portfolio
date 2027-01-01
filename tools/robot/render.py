@@ -7,7 +7,7 @@ from mathutils import Vector, Euler
 
 ARGS = sys.argv
 FAST = "--fast" in ARGS
-OUT = ARGS[ARGS.index("--out") + 1] if "--out" in ARGS else os.path.join(os.path.dirname(os.path.abspath(__file__)), "renders")
+OUT = ARGS[ARGS.index("--out") + 1] if "--out" in ARGS else os.path.join(HERE, "renders")
 ONLY = ARGS[ARGS.index("--only") + 1].split(",") if "--only" in ARGS else None
 os.makedirs(OUT, exist_ok=True)
 
@@ -152,5 +152,18 @@ debug = [  # close-ups for clipping checks; only rendered when named via --only
     ("dbg_hand", None, 0, (0.75, -0.75, 0.85), (0.19, 0, 0.80), 110, 0),
     ("dbg_head_side", None, 0, (-1.2, 0.0, 1.62), (0, 0, 1.60), 110, 0),
 ]
+# ad-hoc poses: --pose action:frame[:cam] renders "p_<action>_<frame>" (cam: front|tq|side|back)
+CAMS = {"front": ((0, -3.0, 1.15), (0, 0, 1.0), 60), "tq": ((2.0, -2.4, 1.25), (0, 0, 1.0), 60),
+        "side": ((3.0, 0.0, 1.15), (0, 0, 1.0), 60), "otq": ((-2.0, -2.4, 1.25), (0, 0, 1.0), 60),
+        "back": ((0.8, 3.0, 1.2), (0, 0, 1.0), 60), "legs": ((1.6, -2.2, 0.75), (0, 0, 0.62), 60),
+        "hipback": ((-0.9, 1.5, 1.05), (0, 0, 0.88), 60), "hipfront": ((0.9, -1.5, 1.0), (0, 0, 0.88), 60),
+        "arm": ((-0.9, -1.2, 1.5), (-0.15, 0, 1.2), 60)}
+if "--pose" in ARGS:
+    for spec in ARGS[ARGS.index("--pose") + 1].split(","):
+        a, f, *c = spec.split(":")
+        c = c[0] if c else "front"
+        ONLY = None
+        render(f"p_{a}_{f}_{c}", a, int(f), *CAMS[c], 0)
+    sys.exit(0)
 for v in views + extra + (debug if ONLY else []):
     render(*v)
